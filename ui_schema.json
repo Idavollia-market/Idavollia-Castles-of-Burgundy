@@ -1,0 +1,282 @@
+{
+  "schema_version": "1.2",
+  "phase_labels": {
+    "mode": "选择玩法",
+    "options": "开局设置",
+    "map": "选择领地",
+    "castle": "起始城堡",
+    "play": "经营领地",
+    "upkeep": "阶段结算",
+    "over": "终局"
+  },
+  "rules_guide": {
+    "title": "勃艮第城堡 · 特别版",
+    "sections": [
+      {
+        "heading": "准备与回合",
+        "paragraphs": [
+          "在公国地图上点选版图、补给区或仓库，再确认行动。进入第一轮后，贸易账册显示各领地的货物与贸易路线。轮到你时，可点选货物，再选择使用哪颗骰子出售。免装房客可在标准牌桌点选并确认相同行动。",
+          "选择玩法、扩展和起始城堡。个人赛可选 1–30 号版图。每局五个阶段，每阶段五轮。每轮所有领主都掷两颗骰子，白骰把本轮的货物送往对应补给区。船只推进下一轮顺位，同格时新到者在上。",
+          "每颗骰子可领取编号补给区的板块、在匹配地形和点数的相邻空格建设、出售同点数的整摞货物，或招募两名工人。工人可以增减点数，1 与 6 相邻。每回合还可花 2 银币购买一次黑市板块。"
+        ]
+      },
+      {
+        "heading": "建设与结算",
+        "paragraphs": [
+          "板块先进入仓库，再花骰子建设。同一城镇内每种建筑通常只能有一块。城堡给一次任意点数行动，矿井每阶段产银，船只装货并推进顺位。牲畜按同一牧场中同类牲畜的总只数得分。",
+          "完成同色连片时，得分为面积的三角数，加上本阶段的 10、8、6、4 或 2 分。最先完成一种地形的两位领主另得大、小奖励。终局计算银币、未售货物、每两名工人和修道院。个人赛同分先比空格少，再比顺位靠后。"
+        ]
+      },
+      {
+        "heading": "双人组队",
+        "paragraphs": [
+          "四人分两队。相邻两席为队友，首轮两队交替行动。新手用 31 号拼合版图，进阶用 32 号。每队有一座共同的起始城堡、3 件货物、2 银币。先行动队获 3 名工人，另一队获 5 名。",
+          "每人两颗骰子及两格个人仓，另有两格全队共用的领地仓。新取得板块时即选择仓位。任一队员可使用共享仓并建设领地任一半。每名队员使用自己的骰子和个人仓。",
+          "默认按特别版英文规则第 15 页：32 号版图在 1 或 6 点城堡格开局；两队总分相同时，剩余空格较多者获胜。若按素材包的中文扩展册游玩，在开局设置启用「中文扩展册组队规则」：32 号版图可任选城堡格，同分时剩余空格较少者获胜。"
+        ]
+      },
+      {
+        "heading": "经典单人挑战",
+        "paragraphs": [
+          "在 33 或 34 号领地上，于 25 轮内填满 37 格。河道端点允许跨区域建设。每轮白骰发货后，从该补给区自上而下移除一块，空区按顺时针顺延。单人货物不限颜色。",
+          "船只装货后清空其他补给区，可交五件货物换一枚黑背万能片。万能片无放置效果。完成一种地形可从黑市直接建设一块。计分修道院立即结算。获得分数时可用银币加分；达到目标则舍弃溢出分、分数归零、目标减五（最低五分），再获一次自由行动。"
+        ]
+      },
+      {
+        "heading": "Châteauma 自动对手",
+        "paragraphs": [
+          "1–3 个席位可加入一个自动机，按包含自动机的总人数配货。白骰选择郡县卡，自动机骰指定优先搜索的补给区。它依照郡县空位和印刷顺序取块、结算收益、完成郡县或采购，牌库顺序不公开。",
+          "开局可选择三级郡县得分及 A–D 难度修正。葡萄园使用另一套郡县牌，自动机不使用旅店。终局另计修道院、银币、未卖货物、储备、未完成郡县、盾徽和葡萄藤。同分由自动机获胜。"
+        ]
+      },
+      {
+        "heading": "可选扩展",
+        "paragraphs": [
+          "吊车可用一种建筑的效果，鹅可与一种牲畜共同计分。修道院 27/28、白城堡、旅店均按所选组件启用。贸易路线按售货顺序填格，货物点数匹配时触发印刷奖励。",
+          "两骰调成相同点数，可换该补给区的一枚盾徽，挂在一座自己的城堡上。阶段末先纳贡再领矿产。葡萄双片占两格仓位，先在底层种第一块，此后与已种双片相邻。结算两项奖励；填满一层可选一枚葡萄藤标记。终局每枚标记匹配一片尚未计过的同色连通葡萄。",
+          "普通领地可启用边境哨所。11–18 号领地还可启用同色路径连城堡与回购弃置城堡规则。独立选择组件后，按「按当前设置开局」确认。"
+        ]
+      }
+    ]
+  },
+  "reference": {
+    "title": "版图与起始设置",
+    "images": [
+      {
+        "asset_id": "board_1",
+        "alt": "1 号个人领地",
+        "caption": "1 号个人领地"
+      },
+      {
+        "asset_id": "board_31",
+        "alt": "基础组队领地",
+        "caption": "基础组队领地"
+      },
+      {
+        "asset_id": "board_33",
+        "alt": "33 号单人挑战",
+        "caption": "33 号单人挑战"
+      },
+      {
+        "asset_id": "vineyard",
+        "alt": "葡萄园位置与建设奖励",
+        "caption": "葡萄园位置与建设奖励"
+      }
+    ]
+  },
+  "components": [
+    {
+      "component": "row"
+    },
+    {
+      "component": "sandbox_panel"
+    },
+    {
+      "component": "table_scene"
+    },
+    {
+      "component": "action_bar"
+    },
+    {
+      "component": "secret_drawer"
+    }
+  ],
+  "assets": {
+    "cover": "assets/cover.webp",
+    "table": "assets/table.webp",
+    "images": {
+      "board_1": "assets/board_1.webp",
+      "board_10": "assets/board_10.webp",
+      "board_11": "assets/board_11.webp",
+      "board_12": "assets/board_12.webp",
+      "board_13": "assets/board_13.webp",
+      "board_14": "assets/board_14.webp",
+      "board_15": "assets/board_15.webp",
+      "board_16": "assets/board_16.webp",
+      "board_17": "assets/board_17.webp",
+      "board_18": "assets/board_18.webp",
+      "board_19": "assets/board_19.webp",
+      "board_2": "assets/board_2.webp",
+      "board_20": "assets/board_20.webp",
+      "board_21": "assets/board_21.webp",
+      "board_22": "assets/board_22.webp",
+      "board_23": "assets/board_23.webp",
+      "board_24": "assets/board_24.webp",
+      "board_25": "assets/board_25.webp",
+      "board_26": "assets/board_26.webp",
+      "board_27": "assets/board_27.webp",
+      "board_28": "assets/board_28.webp",
+      "board_29": "assets/board_29.webp",
+      "board_3": "assets/board_3.webp",
+      "board_30": "assets/board_30.webp",
+      "board_31": "assets/board_31.webp",
+      "board_32": "assets/board_32.webp",
+      "board_33": "assets/board_33.webp",
+      "board_34": "assets/board_34.webp",
+      "board_35": "assets/board_35.webp",
+      "board_36": "assets/board_36.webp",
+      "board_4": "assets/board_4.webp",
+      "board_5": "assets/board_5.webp",
+      "board_6": "assets/board_6.webp",
+      "board_7": "assets/board_7.webp",
+      "board_8": "assets/board_8.webp",
+      "board_9": "assets/board_9.webp",
+      "county_1": "assets/county_1.webp",
+      "county_10": "assets/county_10.webp",
+      "county_11": "assets/county_11.webp",
+      "county_12": "assets/county_12.webp",
+      "county_13": "assets/county_13.webp",
+      "county_14": "assets/county_14.webp",
+      "county_15": "assets/county_15.webp",
+      "county_16": "assets/county_16.webp",
+      "county_17": "assets/county_17.webp",
+      "county_2": "assets/county_2.webp",
+      "county_3": "assets/county_3.webp",
+      "county_4": "assets/county_4.webp",
+      "county_5": "assets/county_5.webp",
+      "county_6": "assets/county_6.webp",
+      "county_7": "assets/county_7.webp",
+      "county_8": "assets/county_8.webp",
+      "county_9": "assets/county_9.webp",
+      "cover": "assets/cover.webp",
+      "goods_1": "assets/goods_1.webp",
+      "goods_2": "assets/goods_2.webp",
+      "goods_3": "assets/goods_3.webp",
+      "goods_4": "assets/goods_4.webp",
+      "goods_5": "assets/goods_5.webp",
+      "goods_6": "assets/goods_6.webp",
+      "route_0": "assets/route_0.webp",
+      "route_1": "assets/route_1.webp",
+      "route_10": "assets/route_10.webp",
+      "route_11": "assets/route_11.webp",
+      "route_2": "assets/route_2.webp",
+      "route_3": "assets/route_3.webp",
+      "route_4": "assets/route_4.webp",
+      "route_5": "assets/route_5.webp",
+      "route_6": "assets/route_6.webp",
+      "route_7": "assets/route_7.webp",
+      "route_8": "assets/route_8.webp",
+      "route_9": "assets/route_9.webp",
+      "shield_1": "assets/shield_1.webp",
+      "shield_10": "assets/shield_10.webp",
+      "shield_11": "assets/shield_11.webp",
+      "shield_12": "assets/shield_12.webp",
+      "shield_13": "assets/shield_13.webp",
+      "shield_14": "assets/shield_14.webp",
+      "shield_15": "assets/shield_15.webp",
+      "shield_16": "assets/shield_16.webp",
+      "shield_17": "assets/shield_17.webp",
+      "shield_18": "assets/shield_18.webp",
+      "shield_2": "assets/shield_2.webp",
+      "shield_3": "assets/shield_3.webp",
+      "shield_4": "assets/shield_4.webp",
+      "shield_5": "assets/shield_5.webp",
+      "shield_6": "assets/shield_6.webp",
+      "shield_7": "assets/shield_7.webp",
+      "shield_8": "assets/shield_8.webp",
+      "shield_9": "assets/shield_9.webp",
+      "silver": "assets/silver.webp",
+      "table": "assets/table.webp",
+      "tile_1": "assets/tile_1.webp",
+      "tile_10": "assets/tile_10.webp",
+      "tile_11": "assets/tile_11.webp",
+      "tile_12": "assets/tile_12.webp",
+      "tile_13": "assets/tile_13.webp",
+      "tile_14": "assets/tile_14.webp",
+      "tile_15": "assets/tile_15.webp",
+      "tile_2": "assets/tile_2.webp",
+      "tile_20": "assets/tile_20.webp",
+      "tile_21": "assets/tile_21.webp",
+      "tile_22": "assets/tile_22.webp",
+      "tile_23": "assets/tile_23.webp",
+      "tile_24": "assets/tile_24.webp",
+      "tile_25": "assets/tile_25.webp",
+      "tile_26": "assets/tile_26.webp",
+      "tile_27": "assets/tile_27.webp",
+      "tile_28": "assets/tile_28.webp",
+      "tile_29": "assets/tile_29.webp",
+      "tile_3": "assets/tile_3.webp",
+      "tile_30": "assets/tile_30.webp",
+      "tile_31": "assets/tile_31.webp",
+      "tile_32": "assets/tile_32.webp",
+      "tile_4": "assets/tile_4.webp",
+      "tile_41": "assets/tile_41.webp",
+      "tile_42": "assets/tile_42.webp",
+      "tile_43": "assets/tile_43.webp",
+      "tile_44": "assets/tile_44.webp",
+      "tile_45": "assets/tile_45.webp",
+      "tile_46": "assets/tile_46.webp",
+      "tile_47": "assets/tile_47.webp",
+      "tile_48": "assets/tile_48.webp",
+      "tile_49": "assets/tile_49.webp",
+      "tile_5": "assets/tile_5.webp",
+      "tile_50": "assets/tile_50.webp",
+      "tile_51": "assets/tile_51.webp",
+      "tile_52": "assets/tile_52.webp",
+      "tile_53": "assets/tile_53.webp",
+      "tile_54": "assets/tile_54.webp",
+      "tile_55": "assets/tile_55.webp",
+      "tile_56": "assets/tile_56.webp",
+      "tile_57": "assets/tile_57.webp",
+      "tile_58": "assets/tile_58.webp",
+      "tile_59": "assets/tile_59.webp",
+      "tile_6": "assets/tile_6.webp",
+      "tile_60": "assets/tile_60.webp",
+      "tile_61": "assets/tile_61.webp",
+      "tile_62": "assets/tile_62.webp",
+      "tile_63": "assets/tile_63.webp",
+      "tile_64": "assets/tile_64.webp",
+      "tile_65": "assets/tile_65.webp",
+      "tile_66": "assets/tile_66.webp",
+      "tile_67": "assets/tile_67.webp",
+      "tile_68": "assets/tile_68.webp",
+      "tile_69": "assets/tile_69.webp",
+      "tile_7": "assets/tile_7.webp",
+      "tile_8": "assets/tile_8.webp",
+      "tile_9": "assets/tile_9.webp",
+      "vine_0_0": "assets/vine_0_0.webp",
+      "vine_0_1": "assets/vine_0_1.webp",
+      "vine_0_2": "assets/vine_0_2.webp",
+      "vine_0_3": "assets/vine_0_3.webp",
+      "vine_0_4": "assets/vine_0_4.webp",
+      "vine_0_5": "assets/vine_0_5.webp",
+      "vine_1_1": "assets/vine_1_1.webp",
+      "vine_1_2": "assets/vine_1_2.webp",
+      "vine_1_3": "assets/vine_1_3.webp",
+      "vine_1_4": "assets/vine_1_4.webp",
+      "vine_1_5": "assets/vine_1_5.webp",
+      "vine_2_2": "assets/vine_2_2.webp",
+      "vine_2_3": "assets/vine_2_3.webp",
+      "vine_2_4": "assets/vine_2_4.webp",
+      "vine_2_5": "assets/vine_2_5.webp",
+      "vine_3_3": "assets/vine_3_3.webp",
+      "vine_3_4": "assets/vine_3_4.webp",
+      "vine_3_5": "assets/vine_3_5.webp",
+      "vine_4_4": "assets/vine_4_4.webp",
+      "vine_4_5": "assets/vine_4_5.webp",
+      "vine_5_5": "assets/vine_5_5.webp",
+      "vineyard": "assets/vineyard.webp",
+      "worker": "assets/worker.webp"
+    }
+  }
+}

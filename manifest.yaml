@@ -1,0 +1,37 @@
+schema_version: "1.2"
+plugin_id: castles_of_burgundy
+name: 勃艮第城堡
+version: "0.2.0"
+engine_api_version: ">=1.0.0,<2.0.0"
+author: AI Tabletop Engine contributors
+license: "插件代码 MIT；原作、插画及版图版权归各权利人"
+description: "以两颗骰子经营十五世纪的勃艮第公国。支持个人赛、双人组队、单人填图和自动机，含葡萄园、盾徽与贸易路线等扩展。"
+tags: ["欧式策略", "骰子", "区域建设", "合作", "单人挑战"]
+category: card_board
+kind: wasm
+wasm_entry: plugin.wasm
+sandbox_limits:
+  max_memory_mb: 32
+  max_fuel_per_call: 10000000
+players: { min: 1, max: 4 }
+modes:
+  supports_local_solo: true
+  supports_remote_multiplayer: true
+  supports_all_ai_sim: true
+  requires_ai_gm: false
+capabilities:
+  floor_modes: [sequential]
+  channels: [public]
+  guest_install_required: false
+permissions:
+  network_access: false
+  filesystem_scope: plugin_assets_ro
+ui:
+  sandbox_bundle:
+    panels:
+      map:
+        entry: ui_bundle/map.html
+      ledger:
+        entry: ui_bundle/ledger.html
+integrity:
+  content_sha256: null

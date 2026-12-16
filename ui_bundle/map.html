@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>勃艮第城堡 · 公国地图</title>
+  <link rel="stylesheet" href="panel.css">
+  <script defer src="catalog.js"></script>
+  <script defer src="panel-common.js"></script>
+  <script defer src="motion-scheduler.js"></script>
+  <script defer src="panel.js"></script>
+</head>
+<body>
+  <main id="stage">
+    <header class="mast"><div><h1>勃艮第城堡</h1><p id="mode"></p></div><div id="clock"></div></header>
+    <div id="seats" aria-label="席位与顺位"></div>
+    <div class="layout">
+      <section class="tabletop" aria-label="牌桌"><nav id="tabs" aria-label="桌面区域"></nav><div id="surface"></div></section>
+      <aside class="orders" aria-label="行动"><div class="orders-head"><small id="speaker"></small><h2 id="prompt">正在展开领地</h2><div id="dice" data-anchor="zone:dice"></div></div>
+        <div id="detail" aria-live="polite"></div>
+        <div id="filters"></div><div id="choices"></div>
+        <p id="status" role="status"></p>
+      </aside>
+    </div>
+    <div id="motion" hidden><span></span><button type="button">跳过演出</button></div>
+    <div id="flyers" aria-hidden="true"></div>
+  </main>
+</body>
+</html>

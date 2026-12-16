@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>勃艮第城堡 · 贸易账册</title>
+  <link rel="stylesheet" href="panel.css">
+  <link rel="stylesheet" href="ledger.css">
+  <script defer src="panel-common.js"></script>
+  <script defer src="ledger.js"></script>
+</head>
+<body>
+  <main id="stage" class="ledger">
+    <header class="board-head"><h1>贸易账册</h1><select id="estate" aria-label="查看领地账册" hidden></select></header>
+    <section aria-labelledby="account"><h2 id="account"></h2>
+      <div id="goods" class="cargo"></div>
+      <div id="trades" aria-label="货物行动"></div>
+      <p id="status" role="status"></p>
+    </section>
+    <section id="route-section" hidden><h2>贸易路线</h2><ol id="route"></ol></section>
+    <details id="sales" hidden><summary>查看已售货物明细</summary><p></p></details>
+  </main>
+</body>
+</html>

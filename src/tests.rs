@@ -448,6 +448,9 @@ fn permissions_hide_future_sources_and_other_teams_sales() {
             assert!(v.public_state.get(banned).is_none());
         }
         assert!(v.public_state["estates"][0].get("sold").is_none());
+        assert!(v.public_state.get("bot").is_none());
+        let map = v.public_state["estates"][0]["map"].to_string();
+        assert_eq!(v.public_state["maps"][&map][0].as_array().unwrap().len(), 3);
     }
     let sp = g.view(viewer("观众", ViewerAccess::Spectator));
     assert_eq!(sp.private_state, json!({}));
@@ -456,6 +459,12 @@ fn permissions_hide_future_sources_and_other_teams_sales() {
         !leaves(&sp)
             .any(|u| matches!(u, UiDirective::SecretDrawer { .. } | UiDirective::ActionBar))
     );
+    let gm = g.view(viewer("主持", ViewerAccess::GameMaster));
+    assert_eq!(
+        gm.private_state["sold_by_estate"],
+        json!([g.estates[0].sold, g.estates[1].sold])
+    );
+    assert!(gm.allowed_actions.is_empty());
     let mut bot = setup(1, Mode::Automa, true, &mut rng);
     let c = &mut bot.bot.as_mut().unwrap().cards[0];
     c.pieces[0] = Tile(68);
@@ -671,4 +680,16 @@ fn solo_can_resolve_sale_points_before_a_trade_route_reward() {
         g.tasks.as_slice(),
         [Task::Bonus(Bonus::Any), Task::Bonus(Bonus::Any)]
     ));
+}
+
+#[test]
+fn panel_centers_match_every_printed_site() {
+    let panel = include_str!("../ui_bundle/panel.js");
+    let raw = panel.split_once("const boardCenters = ").unwrap().1.split_once("\n}\n").unwrap().0;
+    let centers: std::collections::BTreeMap<u8, Vec<[u16; 2]>> =
+        serde_json::from_str(&format!("{raw}}}")).unwrap();
+    for n in 1..=34 {
+        let expected = Map(n).sites().iter().map(|s| [s.x, s.y]).collect::<Vec<_>>();
+        assert_eq!(centers[&n.max(30)], expected, "版图 {n}");
+    }
 }

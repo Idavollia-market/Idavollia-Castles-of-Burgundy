@@ -3,7 +3,10 @@ use super::layouts::*;
 use super::tile::land_name;
 
 pub(super) struct Site {
+    // 原版印刷坐标用于测试面板映射，运行时只需要规则拓扑。
+    #[cfg_attr(not(test), allow(dead_code))]
     pub x: u16,
+    #[cfg_attr(not(test), allow(dead_code))]
     pub y: u16,
     pub die: u8,
     pub near: &'static [u8],

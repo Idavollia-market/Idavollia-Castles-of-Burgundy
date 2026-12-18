@@ -120,13 +120,21 @@ impl Game {
         .into()
     }
     pub fn public(&self) -> Value {
-        let estates: Vec<Value> = self.estates.iter().enumerate().map(|(i,e)| json!({
-            "name": self.estate_name(i), "map": e.map, "cells": e.cells, "store": e.store,
-            "workers": e.workers, "silver": e.silver, "goods": e.goods, "score": self.estate_total(i),
-            "team_end_bonus": e.team_end_bonus, "sold_count": e.sold.iter().sum::<u8>(),
-            "bonuses": e.awards, "border": e.border, "shields": e.shields, "copy": e.copy,
-            "route": e.route, "route_sales": e.route_sales, "vines": e.vines, "vine_tokens": e.vine_tokens
-        })).collect();
+        let estates: Vec<Value> = self.estates.iter().enumerate().map(|(i,e)| {
+            let mut estate = json!({
+                "name": self.estate_name(i), "map": e.map, "cells": e.cells, "store": e.store,
+                "workers": e.workers, "silver": e.silver, "goods": e.goods, "score": self.estate_total(i),
+                "team_end_bonus": e.team_end_bonus, "sold_count": e.sold.iter().sum::<u8>(),
+                "bonuses": e.awards, "border": e.border, "shields": e.shields, "copy": e.copy,
+                "route": e.route, "route_sales": e.route_sales, "vines": e.vines, "vine_tokens": e.vine_tokens
+            });
+            estate.as_object_mut().unwrap().retain(|key, value| match key.as_str() {
+                "vines" | "vine_tokens" => self.flag(VINES),
+                "shields" | "route" | "route_sales" => !value.as_array().is_some_and(|a| a.is_empty()),
+                _ => !value.is_null(),
+            });
+            estate
+        }).collect();
         let mut maps = BTreeMap::new();
         for e in &self.estates {
             maps.entry(e.map).or_insert_with(|| {
@@ -135,7 +143,7 @@ impl Game {
                     .sites()
                     .iter()
                     .enumerate()
-                    .map(|(i, s)| json!([s.x, s.y, m.lands()[i] as char, s.die, e.areas[i]]))
+                    .map(|(i, s)| json!([m.lands()[i] as char, s.die, e.areas[i]]))
                     .collect();
                 json!(cells)
             });
@@ -164,7 +172,7 @@ impl Game {
                 ])
             })
             .collect();
-        json!({
+        let mut data = json!({
             "summary": self.summary, "prompt": self.prompt(), "mode": self.mode.name(), "team": self.mode.team(),
             "solo": self.mode.solo(), "active": self.active, "round": self.round, "season": (b'A'+self.phase_number()) as char,
             "target": self.target, "tier": self.tier, "modifiers": self.modifiers,
@@ -172,7 +180,13 @@ impl Game {
             "white": self.white, "goods_queue": self.current_goods, "track": self.track, "market": self.market,
             "depots": self.depots, "shields": self.shields, "awards": self.awards, "vine_pool": self.vine_pool,
             "estates": estates, "maps": maps, "vine_spaces": vine_spaces, "seats": seats, "bot": bot, "result": self.result
-        })
+        });
+        data.as_object_mut().unwrap().retain(|key, value| {
+            !value.is_null()
+                && !(matches!(key.as_str(), "flags" | "vine_spaces" | "vine_pool") && value.as_array().is_some_and(|a| a.is_empty()))
+                && !(matches!(key.as_str(), "team" | "solo") && value == false)
+        });
+        data
     }
     pub fn private(&self, v: &ViewerContext) -> Value {
         if self.estates.is_empty() {

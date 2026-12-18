@@ -90,7 +90,7 @@ function renderTabs() {
   if (!state.estates.length || view.phase === 'map') return
   const available = [['estate','公国领地']]
   if (state.round) available.push(['market','补给区'])
-  if (state.flags.includes('葡萄园')) available.push(['vine','葡萄园'])
+  if ((state.flags ?? []).includes('葡萄园')) available.push(['vine','葡萄园'])
   if (state.bot) available.push(['bot','自动机'])
   if (!available.some(([id]) => id === tab)) tab = 'estate'
   for (const [id,title] of available) {
@@ -103,7 +103,7 @@ function renderSetup(root) {
   const hero = el('div','hero')
   const title = view.phase === 'mode' ? '选择玩法' : view.phase === 'map' ? '选择公国版图' : state.mode
   hero.append(el('div','hero-title',title))
-  const text = view.phase === 'options' ? (state.flags.join('、') || '基础组件') : (view.phase === 'map' ? '点击版图查看，再确认使用。' : '用两颗骰子建设公国，沿河道与商路扩展领地。')
+  const text = view.phase === 'options' ? ((state.flags ?? []).join('、') || '基础组件') : (view.phase === 'map' ? '点击版图查看，再确认使用。' : '用两颗骰子建设公国，沿河道与商路扩展领地。')
   hero.append(el('p','',text))
   if (view.phase === 'options' && state.solo) hero.append(el('p','','起始目标　' + state.target + ' 分'))
   if (view.phase === 'options' && state.mode === '自动机对局') {
@@ -155,6 +155,15 @@ function shelves(root, e) {
   if (state.team) state.seats.forEach((p,i) => {if (p.estate === estateIndex) rack(p.name+'的个人仓','personal-'+i,p.store)})
   root.append(frame)
 }
+// 版图中心只供本地贴图使用。1–30 号共用普通领地布局。
+const boardCenters = {
+  "30": [[200,58],[300,58],[400,58],[500,58],[150,145],[250,145],[350,145],[450,145],[550,145],[100,231],[200,231],[300,231],[400,231],[500,231],[600,231],[50,318],[150,318],[250,318],[350,318],[450,318],[550,318],[650,318],[100,404],[200,404],[300,404],[400,404],[500,404],[600,404],[150,491],[250,491],[350,491],[450,491],[550,491],[200,578],[300,578],[400,578],[500,578]],
+  "31": [[250,203],[343,203],[436,203],[529,203],[808,203],[901,203],[994,203],[1087,203],[203,283],[296,283],[389,283],[482,283],[575,283],[761,283],[854,283],[947,283],[1040,283],[1133,283],[157,363],[250,363],[343,363],[436,363],[529,363],[622,363],[715,363],[808,363],[901,363],[994,363],[1087,363],[1180,363],[110,443],[203,443],[296,443],[389,443],[482,443],[575,443],[668,443],[761,443],[854,443],[947,443],[1040,443],[1133,443],[1226,443],[157,523],[250,523],[343,523],[436,523],[529,523],[622,523],[715,523],[808,523],[901,523],[994,523],[1087,523],[1180,523],[203,603],[296,603],[389,603],[482,603],[575,603],[761,603],[854,603],[947,603],[1040,603],[1133,603],[250,683],[343,683],[436,683],[529,683],[808,683],[901,683],[994,683],[1087,683]],
+  "32": [[477,68],[570,68],[663,68],[756,68],[849,68],[942,68],[1035,68],[244,148],[337,148],[523,148],[616,148],[709,148],[802,148],[895,148],[988,148],[1081,148],[198,229],[291,229],[384,229],[477,229],[756,229],[942,229],[1128,229],[151,309],[244,309],[430,309],[523,309],[616,309],[709,309],[802,309],[895,309],[988,309],[1174,309],[291,390],[384,390],[477,390],[756,390],[942,390],[1035,390],[1128,390],[151,470],[244,470],[430,470],[523,470],[616,470],[709,470],[802,470],[895,470],[988,470],[1174,470],[198,550],[291,550],[384,550],[477,550],[756,550],[942,550],[1128,550],[244,631],[337,631],[523,631],[616,631],[709,631],[802,631],[895,631],[988,631],[1081,631],[477,711],[570,711],[663,711],[756,711],[849,711],[942,711],[1035,711]],
+  "33": [[375,220],[515,220],[711,220],[851,220],[991,220],[1131,220],[305,340],[445,340],[585,340],[781,340],[921,340],[1061,340],[1201,340],[375,460],[515,460],[851,460],[991,460],[1131,460],[222,655],[362,655],[708,655],[848,655],[988,655],[1128,655],[153,777],[293,777],[638,777],[778,777],[918,777],[1058,777],[1198,777],[83,898],[223,898],[708,898],[848,898],[988,898],[1128,898]],
+  "34": [[458,94],[618,94],[785,94],[925,94],[1065,94],[1205,94],[371,218],[547,218],[777,270],[999,270],[302,340],[442,340],[618,340],[372,465],[512,465],[929,475],[1069,475],[785,511],[278,599],[715,630],[855,630],[1029,637],[430,658],[570,658],[75,785],[215,785],[355,785],[495,785],[750,785],[926,785],[1066,785],[1206,785],[145,905],[285,905],[425,905],[997,905],[1137,905]]
+}
+
 function estateBoard(root, e) {
   const isTeam = e.map === 31 || e.map === 32, isSolo = e.map === 33 || e.map === 34
   const [w,h,step] = isTeam ? [1340,850,93] : isSolo ? [1286,1000,140] : [700,635,100]
@@ -164,13 +173,14 @@ function estateBoard(root, e) {
   field.style.setProperty('--board','url("'+artUrl('board_'+e.map)+'")')
   field.style.setProperty('--max-width',isTeam ? '820px' : '570px')
   for (const [i,site] of (state.maps[e.map] || []).entries()) {
-    const [x,y,land,dieValue] = site, n = e.cells[i], info = pieceInfo(n)
+    const [x,y] = boardCenters[Math.max(30, e.map)][i]
+    const [land,dieValue] = site, n = e.cells[i], info = pieceInfo(n)
     const title = (i+1)+'号 '+terrain[land]+' · '+dieValue+'点' + (n ? ' · '+info.name : '')
     const node = el('button','hex')
     node.type = 'button'
     node.style.left = (x/w*100)+'%'
     node.style.top = (y/h*100)+'%'
-    const shield = e.shields.find(([loc]) => loc === i)?.[1]
+    const shield = (e.shields ?? []).find(([loc]) => loc === i)?.[1]
     bindPosition(node,'estate-'+estateIndex+'-'+i,title, [info.detail,shield && shieldCatalog[shield]].filter(Boolean).join(' '))
     if (n) node.append(imageOf(info.art),el('span','cell-no',String(i+1)))
     if (shield) {const crest=imageOf('shield_'+shield);crest.className='crest';node.append(crest)}
@@ -211,14 +221,14 @@ function market(root,e) {
   root.append(el('p','stock-foot','本阶段待发货物　'+(state.goods_queue.map(n=>n+1).join('、')||'无')))
   if (!state.solo) {
     const names=['城堡','矿区','水域','城镇','牧场','修道院','哨所']
-    const awards=state.awards.slice(0,state.flags.includes('边境哨所')?7:6)
+    const awards=state.awards.slice(0,(state.flags ?? []).includes('边境哨所')?7:6)
     root.append(el('p','stock-foot','剩余奖励板块　'+awards.map((used,i)=>names[i]+'×'+(2-used)).join('　')))
   }
 }
 function vineyard(root,e) {
   const plot=el('div','vine-plot')
-  state.vine_spaces.forEach(([face,...halves],i)=>{
-    const n=e.vines[i], a=n ? Math.floor((n-80)/6) : 0, b=n ? (n-80)%6 : 0
+  ;(state.vine_spaces ?? []).forEach(([face,...halves],i)=>{
+    const n=e.vines?.[i], a=n ? Math.floor((n-80)/6) : 0, b=n ? (n-80)%6 : 0
     halves.forEach(([x,y,reward],k)=>{
       const color=[a,b][k], dot=el('button','grape'+(n?' filled':''),n?colors[color]:'')
       dot.style.left=(x/568*100)+'%'
@@ -230,7 +240,7 @@ function vineyard(root,e) {
     })
   })
   root.append(plot)
-  root.append(el('p','stock-foot','葡萄藤奖励　'+(e.vine_tokens.map((n,i)=>n?colors[i]+' ×'+n:'').filter(Boolean).join('、')||'无')))
+  root.append(el('p','stock-foot','葡萄藤奖励　'+((e.vine_tokens ?? []).map((n,i)=>n?colors[i]+' ×'+n:'').filter(Boolean).join('、')||'无')))
   shelves(root,e)
 }
 function botBoard(root,b) {

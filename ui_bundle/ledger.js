@@ -50,10 +50,10 @@ function renderLedger() {
       trades.append(action)
     }
   })
-  $('route-section').hidden = !estate.route.length
-  estate.route.forEach((card, i) => {
+  $('route-section').hidden = !estate.route?.length
+  estate.route?.forEach((card, i) => {
     const row = el('li')
-    const placed = estate.route_sales.slice(i * 3, i * 3 + 3).map(g => (g + 1) + '点')
+    const placed = (estate.route_sales ?? []).slice(i * 3, i * 3 + 3).map(g => (g + 1) + '点')
     row.append(imageOf('route_' + card, '商路 ' + (card + 1)),
       el('small', '', placed.length ? placed.join('、') : '尚未放置'))
     route.append(row)

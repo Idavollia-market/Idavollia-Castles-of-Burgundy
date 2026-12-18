@@ -151,12 +151,6 @@ impl AtpPlugin for Burgundy {
     fn project_view(&self, input: ProjectViewInput) -> Result<ProjectedView, AbiError> {
         Ok(decode(&input.state.data)?.view(input.viewer))
     }
-    fn extract_agent_context(&self, input: ExtractAgentContextInput) -> Result<Value, AbiError> {
-        let g = decode(&input.state.data)?;
-        Ok(
-            json!({"public_state":g.public(),"private_state":g.private(&input.viewer),"active_speaker_id":g.phase().active_speaker_id}),
-        )
-    }
     fn project_presentation(
         &self,
         input: ProjectPresentationInput,

@@ -520,9 +520,6 @@ impl Game {
             });
         }
         children.push(self.table(&offers));
-        if !offers.is_empty() {
-            children.push(UiDirective::ActionBar);
-        }
         ui.push(UiDirective::Row { children });
         let private = self.private(&viewer);
         if let Some(sold) = private.get("sold") {

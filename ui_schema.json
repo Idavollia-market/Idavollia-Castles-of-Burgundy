@@ -95,9 +95,6 @@
       "component": "table_scene"
     },
     {
-      "component": "action_bar"
-    },
-    {
       "component": "secret_drawer"
     }
   ],

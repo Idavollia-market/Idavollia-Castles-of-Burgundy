@@ -1,4 +1,4 @@
-/** 公国面板公共接口。每个页面独立挂载，仅读取宿主发送的席位投影并提交其中列出的行动。 */
+/** 公国面板公共接口。每个页面独立挂载，仅读取宿主发送的席位投影并预填其中列出的行动。 */
 'use strict'
 
 const $ = id => document.getElementById(id)
@@ -37,16 +37,18 @@ function matches(order, key) {
   return !!key && (order.target === key || order.origin === key || order.pageTargets?.includes(key))
 }
 
-/** 请求在权威投影推进或宿主拒绝后解锁；两页各自只接收自己发起的请求结果。 */
-function connectPanel(panelId, onView, onRejected) {
-  let current, pending, requestNumber = 0, readOnly = true
+// 同一面板可以反复改选。仅在宿主切换阶段时更新版图与账册。
+function connectPanel(panelId, onView, onStatus) {
+  let current, readOnly = true
+  let selectedType
+  const draft = window.connectDraft((state, message) => {
+    selectedType = state.action_type
+    onStatus(message)
+  })
   function submit(order) {
     const action = current?.allowed_actions.find(a => a.action_type === order.type)
-    if (pending || readOnly || !action?.payload_schema.properties.choice.enum.includes(order.label)) return false
-    pending = {id:panelId + '-' + ++requestNumber, type:order.type}
-    parent.postMessage({type:'action_submit', request_id:pending.id, action_type:order.type,
-      payload:{choice:order.label}, expected_phase_seq:current.phase_seq}, '*')
-    return true
+    if (draft.busy || readOnly || !action?.payload_schema.properties.choice.enum.includes(order.label)) return false
+    return !!draft.update(order.type, {choice:order.label})
   }
   window.addEventListener('message', ({source, data}) => {
     if (source !== parent || !data) return
@@ -56,14 +58,11 @@ function connectPanel(panelId, onView, onRejected) {
       const scopeChanged = previous?.room_id !== data.view.room_id ||
         previous?.viewer_id !== data.view.viewer_id || nextReadOnly !== readOnly
       const changed = scopeChanged || previous?.phase_seq !== data.view.phase_seq
-      const submitted = scopeChanged ? undefined : pending?.type
-      if (changed) pending = undefined
+      const submitted = scopeChanged ? undefined : selectedType
+      if (changed) selectedType = undefined
       current = data.view
       readOnly = nextReadOnly
       onView(data, {previous, scopeChanged, changed, submitted, readOnly})
-    } else if (data.type === 'action_result' && pending && data.request_id === pending.id && !data.ok) {
-      pending = undefined
-      onRejected(data.error || '请重新选择当前合法行动。')
     }
   })
   const root = $('stage')
@@ -71,5 +70,5 @@ function connectPanel(panelId, onView, onRejected) {
     parent.postMessage({type:'resize', height:Math.ceil(root.getBoundingClientRect().height)}, '*')
   }).observe(root)
   parent.postMessage({type:'ready'}, '*')
-  return {submit, get pending() { return !!pending }}
+  return {submit, get busy() { return draft.busy }, get choice() { return draft.state.payload?.choice }}
 }

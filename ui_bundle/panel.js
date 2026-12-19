@@ -56,7 +56,7 @@ function resource(art, label, value) {
 function submit(order) {
   if (!panel.submit(order)) return
   scheduler.preempt()
-  notice = '已提交，等待裁决'
+  notice = ''
   renderOrders()
 }
 function renderHeader() {
@@ -302,14 +302,16 @@ function renderOrders() {
   }
   if (!readOnly) for (const o of navigation) {
     const item=button('chip',o.label,()=>submit(o))
-    item.disabled=panel.pending
+    item.disabled=panel.busy
+    item.setAttribute('aria-pressed', String(panel.choice === o.label))
     filters.append(item)
   }
   if (!readOnly) for (const o of available) {
     if (group && o.type!==group) continue
     const item=button('order'+(o.type==='begin'?' primary':''),undefined,()=>submit(o))
     item.dataset.actionType=o.type
-    item.disabled=panel.pending
+    item.disabled=panel.busy
+    item.setAttribute('aria-pressed', String(panel.choice === o.label))
     if (o.art) item.append(imageOf(o.art))
     item.append(el('span','',o.label))
     choices.append(item)
@@ -337,7 +339,7 @@ const panel = connectPanel('map', (data, update) => {
   view = data.view
   state = view.public_state
   readOnly = update.readOnly
-  orders = panelOrders(view)
+  orders = readOnly ? [] : panelOrders(view)
   if (update.changed) {
     if (update.submitted === 'select_tile') tab = orders.some(o => o.type === 'plant') ? 'vine' : 'estate'
     if (update.submitted !== 'page') selection = undefined

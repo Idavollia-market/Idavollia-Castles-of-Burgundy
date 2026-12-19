@@ -1,4 +1,4 @@
-/** 贸易账册。按授权投影查看各领地的货物和路线，提交当前席位可用的货物行动。 */
+/** 贸易账册。按授权投影查看各领地的货物和路线，预填当前席位可用的货物行动。 */
 'use strict'
 
 let view, orders = [], estateIndex = 0, selectedGood, readOnly = true
@@ -19,7 +19,7 @@ function renderLedger() {
   goods.replaceChildren()
   trades.replaceChildren()
   route.replaceChildren()
-  $('status').textContent = panel.pending ? '已提交，等待裁决' : ''
+  $('status').textContent = panel.busy ? '行动处理中…' : ''
   $('account').textContent = estate.name + ' · 累计售出 ' + estate.sold_count + ' 件'
   estate.goods.forEach((quantity, i) => {
     const options = permitted.filter(o => matches(o, 'goods-' + i))
@@ -28,7 +28,7 @@ function renderLedger() {
     item.append(imageOf('goods_' + (i + 1)), el('span', '', label))
     if (options.length) {
       item.type = 'button'
-      item.disabled = panel.pending
+      item.disabled = panel.busy
       item.dataset.good = String(i)
       item.setAttribute('aria-label', label + '，选择货物行动')
       item.setAttribute('aria-pressed', String(selectedGood === i))
@@ -43,7 +43,8 @@ function renderLedger() {
       const action = el('button', 'order', order.label)
       action.type = 'button'
       action.dataset.actionType = order.type
-      action.disabled = panel.pending
+      action.disabled = panel.busy
+      action.setAttribute('aria-pressed', String(panel.choice === order.label))
       action.addEventListener('click', () => {
         if (panel.submit(order)) renderLedger()
       })
@@ -68,7 +69,7 @@ function renderLedger() {
 const panel = connectPanel('ledger', (data, update) => {
   view = data.view
   readOnly = update.readOnly
-  orders = panelOrders(view)
+  orders = readOnly ? [] : panelOrders(view)
   const state = view.public_state
   if (update.scopeChanged || !state.estates[estateIndex]) {
     estateIndex = state.seats.find(s => s.id === view.viewer_id)?.estate ?? 0

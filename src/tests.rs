@@ -457,7 +457,7 @@ fn permissions_hide_future_sources_and_other_teams_sales() {
     assert!(sp.allowed_actions.is_empty());
     assert!(
         !leaves(&sp)
-            .any(|u| matches!(u, UiDirective::SecretDrawer { .. } | UiDirective::ActionBar))
+            .any(|u| matches!(u, UiDirective::SecretDrawer { .. }))
     );
     let gm = g.view(viewer("主持", ViewerAccess::GameMaster));
     assert_eq!(
@@ -508,9 +508,6 @@ fn named_panels_follow_the_phase_and_preserve_standard_actions() {
                 );
             }
             assert!(matches!(row.next(), Some(UiDirective::TableScene { .. })));
-            if !v.allowed_actions.is_empty() {
-                assert!(matches!(row.next(), Some(UiDirective::ActionBar)));
-            }
             assert!(row.next().is_none());
             let wire = serde_json::to_value(&v.ui_directives).unwrap();
             assert_eq!(

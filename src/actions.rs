@@ -36,13 +36,6 @@ impl Pay {
 }
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub(super) enum Op {
-    Mode(Mode),
-    Begin,
-    Toggle(u16),
-    Preset(u16),
-    Tier(usize),
-    Modifier(u8),
-    Target(u16),
     Map(u8),
     Start(usize),
     Take(Stock, Pay),
@@ -169,122 +162,6 @@ impl Game {
     pub fn choices(&self) -> Vec<Offer> {
         let mut v = vec![];
         match self.stage {
-            Stage::Mode => {
-                let n = self.players.len();
-                let mut modes = vec![];
-                if n >= 2 {
-                    modes.push(Mode::Individual);
-                }
-                if n == 1 {
-                    modes.extend([Mode::SoloBasic, Mode::SoloAdvanced]);
-                }
-                if n == 4 {
-                    modes.extend([Mode::TeamBasic, Mode::TeamAdvanced]);
-                }
-                if n < 4 {
-                    modes.push(Mode::Automa);
-                }
-                for m in modes {
-                    let art = if m == Mode::Automa {
-                        "board_35".into()
-                    } else if m.board() > 1 {
-                        format!("board_{}", m.board())
-                    } else {
-                        "cover".into()
-                    };
-                    add(&mut v, Op::Mode(m), "mode", m.name(), art, "setup", 1);
-                }
-            }
-            Stage::Options => {
-                add(
-                    &mut v,
-                    Op::Begin,
-                    "begin",
-                    "按当前设置开局",
-                    "tile_1",
-                    "setup",
-                    0,
-                );
-                let edition = self.flags & CHINESE_TEAM;
-                let all =
-                    (self.supported() & !(LINK_CASTLE | REDUCED_VINES | CHINESE_TEAM)) | edition;
-                for (f, n) in [(edition, "仅基础组件"), (all, "启用本模式的全部扩展组件")]
-                {
-                    if f != self.flags {
-                        add(&mut v, Op::Preset(f), "configure", n, "cover", "setup", 1);
-                    }
-                }
-                for (f, n) in FLAGS {
-                    if self.supported() & f != 0 {
-                        add(
-                            &mut v,
-                            Op::Toggle(f),
-                            "configure",
-                            format!("{}{}", if self.flag(f) { "关闭" } else { "启用" }, n),
-                            "cover",
-                            "setup",
-                            2,
-                        );
-                    }
-                }
-                if self.mode.solo() {
-                    for t in (5..=100).step_by(5) {
-                        if t != self.target {
-                            add(
-                                &mut v,
-                                Op::Target(t),
-                                "target",
-                                format!("初始目标 {t} 分"),
-                                "tile_1",
-                                "setup",
-                                3,
-                            );
-                        }
-                    }
-                }
-                if self.mode == Mode::Automa {
-                    for (i, n) in ["入门", "普通", "困难"].iter().enumerate() {
-                        if i != self.tier {
-                            add(
-                                &mut v,
-                                Op::Tier(i),
-                                "configure",
-                                format!("郡县得分：{n}"),
-                                "county_1",
-                                "setup",
-                                2,
-                            );
-                        }
-                    }
-                    for (i, n) in [
-                        "A · 预填五格",
-                        "B · 三枚起始板块",
-                        "C · 自动机先手",
-                        "D · 额外行动格",
-                    ]
-                    .iter()
-                    .enumerate()
-                    {
-                        let b = 1 << i;
-                        add(
-                            &mut v,
-                            Op::Modifier(b),
-                            "configure",
-                            format!(
-                                "{}修正 {n}",
-                                if self.modifiers & b == 0 {
-                                    "启用"
-                                } else {
-                                    "关闭"
-                                }
-                            ),
-                            "board_36",
-                            "setup",
-                            2,
-                        );
-                    }
-                }
-            }
             Stage::Map => {
                 for n in (1..=30).chain([0]) {
                     add(

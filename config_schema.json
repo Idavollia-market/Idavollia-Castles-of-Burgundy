@@ -1,0 +1,569 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "mode",
+    "components",
+    "random_map",
+    "target",
+    "tier",
+    "chinese_team",
+    "extra",
+    "white_tiles",
+    "inns",
+    "route",
+    "shields",
+    "vines",
+    "border",
+    "link_castle",
+    "reduced_vines",
+    "prefill",
+    "three_tiles",
+    "bot_first",
+    "extra_action"
+  ],
+  "properties": {
+    "mode": {
+      "title": "对局方式",
+      "type": "string",
+      "default": "individual",
+      "oneOf": [
+        {
+          "const": "individual",
+          "title": "个人领地赛",
+          "description": "每人经营一块普通领地，比较终局得分。",
+          "x-image": "cover"
+        },
+        {
+          "const": "solo33",
+          "title": "单人挑战 · 33 号",
+          "description": "使用 33 号领地，争取在 25 轮内填满领地。",
+          "x-image": "board_33"
+        },
+        {
+          "const": "solo34",
+          "title": "单人挑战 · 34 号",
+          "description": "使用 34 号领地，争取在 25 轮内填满领地。",
+          "x-image": "board_34"
+        },
+        {
+          "const": "team31",
+          "title": "双人组队 · 31 号",
+          "description": "四人按座次前后两两组队，每队共用一块基础领地，自动放置唯一的起始城堡。",
+          "x-image": "board_31"
+        },
+        {
+          "const": "team32",
+          "title": "双人组队 · 32 号",
+          "description": "四人按座次前后两两组队，共用进阶领地并选择起始城堡。",
+          "x-image": "board_32"
+        },
+        {
+          "const": "automa",
+          "title": "自动机",
+          "description": "加入一名自动机对手，同分时自动机获胜。",
+          "x-image": "board_35"
+        }
+      ]
+    },
+    "components": {
+      "title": "扩展组件",
+      "type": "string",
+      "default": "base",
+      "oneOf": [
+        {
+          "const": "base",
+          "title": "仅基础",
+          "description": "使用基础组件。"
+        },
+        {
+          "const": "all",
+          "title": "启用适用扩展",
+          "description": "加入适用的板块、贸易路线、盾徽和葡萄园。普通领地启用边境哨所，自动机不使用旅店。"
+        },
+        {
+          "const": "custom",
+          "title": "自定义",
+          "description": "逐项选择适合本局的扩展。"
+        }
+      ]
+    },
+    "random_map": {
+      "type": "boolean",
+      "title": "随机普通领地",
+      "description": "为每名玩家随机分配 1–30 号领地，关闭时由本人选择。",
+      "default": false
+    },
+    "target": {
+      "type": "integer",
+      "title": "单人初始目标分",
+      "minimum": 5,
+      "maximum": 100,
+      "multipleOf": 5,
+      "default": 50,
+      "description": "每次达标触发奖励并降低后续目标。按 5 分调整。"
+    },
+    "tier": {
+      "title": "自动机郡县得分",
+      "type": "integer",
+      "default": 1,
+      "oneOf": [
+        {
+          "const": 0,
+          "title": "入门",
+          "description": "降低自动机郡县得分。"
+        },
+        {
+          "const": 1,
+          "title": "普通",
+          "description": "采用标准郡县得分。"
+        },
+        {
+          "const": 2,
+          "title": "困难",
+          "description": "提高自动机郡县得分。"
+        }
+      ]
+    },
+    "chinese_team": {
+      "type": "boolean",
+      "title": "中文扩展册组队规则",
+      "description": "32 号可任选城堡格，同分时空格较少者胜。默认限 1 或 6 点城堡格，同分时空格较多者胜。",
+      "default": false,
+      "x-advanced": true
+    },
+    "extra": {
+      "type": "boolean",
+      "title": "吊车、鹅与修道院 27/28",
+      "description": "加入两种特殊板块和两种修道院。",
+      "default": false
+    },
+    "white_tiles": {
+      "type": "boolean",
+      "title": "白城堡与修道院 29",
+      "description": "加入白城堡和第 29 号修道院。",
+      "default": false
+    },
+    "inns": {
+      "type": "boolean",
+      "title": "旅店",
+      "description": "开放旅店补给区。",
+      "default": false
+    },
+    "route": {
+      "type": "boolean",
+      "title": "贸易路线",
+      "description": "加入贸易路线与卖货奖励。",
+      "default": false
+    },
+    "shields": {
+      "type": "boolean",
+      "title": "盾徽",
+      "description": "启用盾徽及其持续效果。",
+      "default": false
+    },
+    "vines": {
+      "type": "boolean",
+      "title": "葡萄园",
+      "description": "加入葡萄藤板块和葡萄园。",
+      "default": false
+    },
+    "border": {
+      "type": "boolean",
+      "title": "边境哨所",
+      "description": "普通领地启用边境哨所奖励。",
+      "default": false
+    },
+    "link_castle": {
+      "type": "boolean",
+      "title": "城堡连接",
+      "description": "11–18 号领地启用同色路径连接城堡与回购规则。",
+      "default": false,
+      "x-advanced": true
+    },
+    "reduced_vines": {
+      "type": "boolean",
+      "title": "按人数缩减葡萄颜色",
+      "description": "有效人数不足四人时，仅使用有效人数加二种颜色，自动机也计入人数。",
+      "default": false,
+      "x-advanced": true
+    },
+    "prefill": {
+      "type": "boolean",
+      "title": "自动机修正 A",
+      "description": "预填五格。",
+      "default": false,
+      "x-advanced": true
+    },
+    "three_tiles": {
+      "type": "boolean",
+      "title": "自动机修正 B",
+      "description": "三枚起始板块。",
+      "default": false,
+      "x-advanced": true
+    },
+    "bot_first": {
+      "type": "boolean",
+      "title": "自动机修正 C",
+      "description": "自动机先手。",
+      "default": false,
+      "x-advanced": true
+    },
+    "extra_action": {
+      "type": "boolean",
+      "title": "自动机修正 D",
+      "description": "额外行动格。",
+      "default": false,
+      "x-advanced": true
+    }
+  },
+  "x-atp": {
+    "mode": {
+      "options": [
+        {
+          "value": "individual",
+          "when": {
+            "players": [
+              2,
+              4
+            ]
+          },
+          "reason": "个人赛需要 2–4 人。"
+        },
+        {
+          "value": "automa",
+          "when": {
+            "players": [
+              1,
+              3
+            ]
+          },
+          "reason": "自动机需留出一个席位。"
+        },
+        {
+          "value": "solo33",
+          "when": {
+            "players": [
+              1,
+              1
+            ]
+          },
+          "reason": "限单人。"
+        },
+        {
+          "value": "solo34",
+          "when": {
+            "players": [
+              1,
+              1
+            ]
+          },
+          "reason": "限单人。"
+        },
+        {
+          "value": "team31",
+          "when": {
+            "players": [
+              4,
+              4
+            ]
+          },
+          "reason": "组队需要四人。"
+        },
+        {
+          "value": "team32",
+          "when": {
+            "players": [
+              4,
+              4
+            ]
+          },
+          "reason": "组队需要四人。"
+        }
+      ],
+      "cases": [
+        {
+          "when": {
+            "players": [
+              1,
+              1
+            ]
+          },
+          "default": "solo33"
+        }
+      ]
+    },
+    "random_map": {
+      "activeWhen": {
+        "any": [
+          {
+            "equals": [
+              "mode",
+              "individual"
+            ]
+          },
+          {
+            "equals": [
+              "mode",
+              "automa"
+            ]
+          }
+        ]
+      }
+    },
+    "target": {
+      "activeWhen": {
+        "any": [
+          {
+            "equals": [
+              "mode",
+              "solo33"
+            ]
+          },
+          {
+            "equals": [
+              "mode",
+              "solo34"
+            ]
+          }
+        ]
+      }
+    },
+    "tier": {
+      "activeWhen": {
+        "equals": [
+          "mode",
+          "automa"
+        ]
+      }
+    },
+    "chinese_team": {
+      "activeWhen": {
+        "any": [
+          {
+            "equals": [
+              "mode",
+              "team31"
+            ]
+          },
+          {
+            "equals": [
+              "mode",
+              "team32"
+            ]
+          }
+        ]
+      }
+    },
+    "extra": {
+      "activeWhen": {
+        "equals": [
+          "components",
+          "custom"
+        ]
+      }
+    },
+    "white_tiles": {
+      "activeWhen": {
+        "equals": [
+          "components",
+          "custom"
+        ]
+      }
+    },
+    "inns": {
+      "activeWhen": {
+        "all": [
+          {
+            "equals": [
+              "components",
+              "custom"
+            ]
+          },
+          {
+            "not": {
+              "equals": [
+                "mode",
+                "automa"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "route": {
+      "activeWhen": {
+        "equals": [
+          "components",
+          "custom"
+        ]
+      }
+    },
+    "shields": {
+      "activeWhen": {
+        "equals": [
+          "components",
+          "custom"
+        ]
+      }
+    },
+    "vines": {
+      "activeWhen": {
+        "equals": [
+          "components",
+          "custom"
+        ]
+      }
+    },
+    "border": {
+      "activeWhen": {
+        "all": [
+          {
+            "equals": [
+              "components",
+              "custom"
+            ]
+          },
+          {
+            "any": [
+              {
+                "equals": [
+                  "mode",
+                  "individual"
+                ]
+              },
+              {
+                "equals": [
+                  "mode",
+                  "automa"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "link_castle": {
+      "activeWhen": {
+        "any": [
+          {
+            "equals": [
+              "mode",
+              "individual"
+            ]
+          },
+          {
+            "equals": [
+              "mode",
+              "automa"
+            ]
+          }
+        ]
+      }
+    },
+    "reduced_vines": {
+      "activeWhen": {
+        "all": [
+          {
+            "any": [
+              {
+                "equals": [
+                  "components",
+                  "all"
+                ]
+              },
+              {
+                "equals": [
+                  "vines",
+                  true
+                ]
+              }
+            ]
+          },
+          {
+            "players": [
+              1,
+              3
+            ]
+          },
+          {
+            "not": {
+              "all": [
+                {
+                  "equals": [
+                    "mode",
+                    "automa"
+                  ]
+                },
+                {
+                  "players": [
+                    3,
+                    3
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "prefill": {
+      "activeWhen": {
+        "equals": [
+          "mode",
+          "automa"
+        ]
+      }
+    },
+    "three_tiles": {
+      "activeWhen": {
+        "equals": [
+          "mode",
+          "automa"
+        ]
+      }
+    },
+    "bot_first": {
+      "activeWhen": {
+        "equals": [
+          "mode",
+          "automa"
+        ]
+      }
+    },
+    "extra_action": {
+      "activeWhen": {
+        "equals": [
+          "mode",
+          "automa"
+        ]
+      }
+    }
+  },
+  "x-presets": [
+    {
+      "title": "基础玩法",
+      "config": {}
+    },
+    {
+      "title": "适用扩展",
+      "config": {
+        "components": "all"
+      }
+    },
+    {
+      "title": "自动机挑战",
+      "when": {
+        "players": [
+          1,
+          3
+        ]
+      },
+      "config": {
+        "mode": "automa",
+        "tier": 2,
+        "bot_first": true
+      }
+    }
+  ]
+}

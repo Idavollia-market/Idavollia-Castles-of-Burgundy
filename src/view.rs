@@ -109,8 +109,6 @@ impl Game {
             .into();
         }
         match self.stage {
-            Stage::Mode => "选择玩法",
-            Stage::Options => "设置扩展与难度",
             Stage::Map => "选择公国版图",
             Stage::Castle => "选择起始城堡",
             Stage::Play => "使用骰子经营领地",

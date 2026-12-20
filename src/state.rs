@@ -43,8 +43,6 @@ impl Mode {
 }
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub(super) enum Stage {
-    Mode,
-    Options,
     Map,
     Castle,
     Play,
@@ -54,8 +52,6 @@ pub(super) enum Stage {
 impl Stage {
     pub fn id(self) -> &'static str {
         match self {
-            Self::Mode => "mode",
-            Self::Options => "options",
             Self::Map => "map",
             Self::Castle => "castle",
             Self::Play => "play",
@@ -202,6 +198,8 @@ pub(super) struct Game {
     pub round: u8,
     pub active: usize,
     pub setup_estate: usize,
+    #[serde(default)]
+    pub random_map: bool,
     pub track: Vec<usize>,
     pub order: VecDeque<usize>,
     pub dues: VecDeque<usize>,
@@ -237,7 +235,8 @@ impl Game {
             seats,
             estates: vec![],
             mode: Mode::Individual,
-            stage: Stage::Mode,
+            stage: Stage::Map,
+            random_map: false,
             flags: 0,
             tier: 1,
             modifiers: 0,
@@ -267,7 +266,7 @@ impl Game {
             receiving_rack: None,
             bot: None,
             result: None,
-            summary: "选择本局玩法".into(),
+            summary: String::new(),
         }
     }
     pub fn flag(&self, f: u16) -> bool {
@@ -525,19 +524,38 @@ impl Game {
             }
         }
         self.setup_estate = 0;
-        self.select_estate();
+        self.select_estate(rng);
     }
-    pub fn select_estate(&mut self) {
+    fn select_estate(&mut self, rng: &mut impl PluginRng) {
         self.active = self
             .players
             .iter()
             .position(|p| p.estate == self.setup_estate)
             .unwrap();
-        self.stage = if self.mode.board() == 1 {
-            Stage::Map
+        if self.mode.board() == 1 {
+            if !self.random_map {
+                self.stage = Stage::Map;
+                return;
+            }
+            self.estate_mut().set_map(rng.gen_range_usize(1..31) as u8);
+        }
+        self.prepare_castle(rng);
+    }
+    pub(super) fn prepare_castle(&mut self, rng: &mut impl PluginRng) {
+        self.stage = Stage::Castle;
+        if let [only] = self.estate().layout().starts(self.flag(CHINESE_TEAM)).as_slice() {
+            self.place_start(*only, rng);
+        }
+    }
+    pub(super) fn place_start(&mut self, i: usize, rng: &mut impl PluginRng) {
+        self.estate_mut().cells[i] = CASTLE;
+        self.estate_mut().last_placed = Some(i);
+        self.setup_estate += 1;
+        if self.setup_estate == self.estates.len() {
+            self.start_round(rng);
         } else {
-            Stage::Castle
-        };
+            self.select_estate(rng);
+        }
     }
     pub fn start_round(&mut self, rng: &mut impl PluginRng) {
         self.round += 1;

@@ -1,8 +1,6 @@
 {
   "schema_version": "1.2",
   "phase_labels": {
-    "mode": "选择玩法",
-    "options": "开局设置",
     "map": "选择领地",
     "castle": "起始城堡",
     "play": "经营领地",
@@ -16,7 +14,7 @@
         "heading": "准备与回合",
         "paragraphs": [
           "在公国地图上点选版图、补给区或仓库，再确认行动。进入第一轮后，贸易账册显示各领地的货物与贸易路线。轮到你时，可点选货物，再选择使用哪颗骰子出售。免装房客可在标准牌桌点选并确认相同行动。",
-          "选择玩法、扩展和起始城堡。个人赛可选 1–30 号版图。每局五个阶段，每阶段五轮。每轮所有领主都掷两颗骰子，白骰把本轮的货物送往对应补给区。船只推进下一轮顺位，同格时新到者在上。",
+          "房主在建房时选择玩法和扩展。普通领地可随机分配，也可由本人选择 1–30 号版图。有多个起始城堡时由玩家选择。每局五个阶段，每阶段五轮。每轮所有领主都掷两颗骰子，白骰把本轮的货物送往对应补给区。船只推进下一轮顺位，同格时新到者在上。",
           "每颗骰子可领取编号补给区的板块、在匹配地形和点数的相邻空格建设、出售同点数的整摞货物，或招募两名工人。工人可以增减点数，1 与 6 相邻。每回合还可花 2 银币购买一次黑市板块。"
         ]
       },
@@ -32,7 +30,7 @@
         "paragraphs": [
           "四人分两队。相邻两席为队友，首轮两队交替行动。新手用 31 号拼合版图，进阶用 32 号。每队有一座共同的起始城堡、3 件货物、2 银币。先行动队获 3 名工人，另一队获 5 名。",
           "每人两颗骰子及两格个人仓，另有两格全队共用的领地仓。新取得板块时即选择仓位。任一队员可使用共享仓并建设领地任一半。每名队员使用自己的骰子和个人仓。",
-          "默认按特别版英文规则第 15 页：32 号版图在 1 或 6 点城堡格开局；两队总分相同时，剩余空格较多者获胜。若按素材包的中文扩展册游玩，在开局设置启用「中文扩展册组队规则」：32 号版图可任选城堡格，同分时剩余空格较少者获胜。"
+          "默认按特别版英文规则第 15 页：32 号版图在 1 或 6 点城堡格开局；两队总分相同时，剩余空格较多者获胜。若按素材包的中文扩展册游玩，在房间规则中启用「中文扩展册组队规则」：32 号版图可任选城堡格，同分时剩余空格较少者获胜。"
         ]
       },
       {
@@ -46,7 +44,7 @@
         "heading": "Châteauma 自动对手",
         "paragraphs": [
           "1–3 个席位可加入一个自动机，按包含自动机的总人数配货。白骰选择郡县卡，自动机骰指定优先搜索的补给区。它依照郡县空位和印刷顺序取块、结算收益、完成郡县或采购，牌库顺序不公开。",
-          "开局可选择三级郡县得分及 A–D 难度修正。葡萄园使用另一套郡县牌，自动机不使用旅店。终局另计修道院、银币、未卖货物、储备、未完成郡县、盾徽和葡萄藤。同分由自动机获胜。"
+          "建房时可选择三级郡县得分及 A–D 难度修正。葡萄园使用另一套郡县牌，自动机不使用旅店。终局另计修道院、银币、未卖货物、储备、未完成郡县、盾徽和葡萄藤。同分由自动机获胜。"
         ]
       },
       {
@@ -54,7 +52,7 @@
         "paragraphs": [
           "吊车可用一种建筑的效果，鹅可与一种牲畜共同计分。修道院 27/28、白城堡、旅店均按所选组件启用。贸易路线按售货顺序填格，货物点数匹配时触发印刷奖励。",
           "两骰调成相同点数，可换该补给区的一枚盾徽，挂在一座自己的城堡上。阶段末先纳贡再领矿产。葡萄双片占两格仓位，先在底层种第一块，此后与已种双片相邻。结算两项奖励；填满一层可选一枚葡萄藤标记。终局每枚标记匹配一片尚未计过的同色连通葡萄。",
-          "普通领地可启用边境哨所。11–18 号领地还可启用同色路径连城堡与回购弃置城堡规则。独立选择组件后，按「按当前设置开局」确认。"
+          "普通领地可启用边境哨所。11–18 号领地还可启用同色路径连城堡与回购弃置城堡规则。"
         ]
       }
     ]
@@ -84,6 +82,78 @@
       }
     ]
   },
+  "action_dock": {
+    "surface": {
+      "background": "dock-surface",
+      "background_color": "#171F1B",
+      "glass": false,
+      "radius": 28
+    },
+    "font": {
+      "family": "serif",
+      "size": 15,
+      "weight": 600,
+      "color": "#FFF2D4",
+      "shadow": "dark"
+    },
+    "button": {
+      "background": "dock-key",
+      "background_color": "#405438",
+      "hover_background": "dock-hover",
+      "pressed_background": "dock-press",
+      "disabled_background": "dock-disabled",
+      "layout": "icon_left",
+      "icon_size": 20,
+      "radius": 22
+    },
+    "actions": {
+      "start": { "icon": "dock-castle" },
+      "build": { "icon": "dock-castle" },
+      "recover": { "icon": "dock-castle" },
+      "map": { "icon": "dock-map" },
+      "select_tile": { "icon": "dock-hex" },
+      "take": { "icon": "dock-hex" },
+      "shield": { "icon": "dock-shield" },
+      "plant": { "icon": "dock-grape" },
+      "sale": { "icon": "dock-trade" },
+      "exchange": { "icon": "dock-trade" },
+      "workers": { "icon": "dock-crew" },
+      "buy": { "icon": "dock-coin" },
+      "tribute": { "icon": "dock-coin" },
+      "adjust": { "icon": "dock-dice" },
+      "goods": { "icon": "dock-crate" },
+      "store": { "icon": "dock-crate" },
+      "end": {
+        "icon": "dock-next",
+        "background": "dock-press",
+        "background_color": "#2b3826"
+      },
+      "skip": {
+        "background": "dock-press",
+        "background_color": "#2b3826"
+      },
+      "cancel_selection": {
+        "background": "dock-press",
+        "background_color": "#2b3826"
+      }
+    },
+    "confirm": {
+      "background": "dock-confirm",
+      "background_color": "#F4CD83",
+      "hover_background": "dock-confirm-hover",
+      "pressed_background": "dock-confirm-press",
+      "disabled_background": "dock-confirm-press",
+      "radius": 22
+    },
+    "cancel": {
+      "background": "dock-press",
+      "background_color": "#171F1B",
+      "hover_background": "dock-hover",
+      "pressed_background": "dock-disabled",
+      "disabled_background": "dock-disabled",
+      "radius": 22
+    }
+  },
   "components": [
     {
       "component": "row"
@@ -102,6 +172,25 @@
     "cover": "assets/cover.webp",
     "table": "assets/table.webp",
     "images": {
+      "dock-surface": "assets/dock/surface.svg",
+      "dock-key": "assets/dock/key.svg",
+      "dock-hover": "assets/dock/hover.svg",
+      "dock-press": "assets/dock/press.svg",
+      "dock-disabled": "assets/dock/disabled.svg",
+      "dock-confirm": "assets/dock/confirm.svg",
+      "dock-confirm-hover": "assets/dock/confirm-hover.svg",
+      "dock-confirm-press": "assets/dock/confirm-press.svg",
+      "dock-castle": "assets/dock/castle.svg",
+      "dock-map": "assets/dock/map.svg",
+      "dock-hex": "assets/dock/hex.svg",
+      "dock-shield": "assets/dock/shield.svg",
+      "dock-grape": "assets/dock/grape.svg",
+      "dock-trade": "assets/dock/trade.svg",
+      "dock-crew": "assets/dock/crew.svg",
+      "dock-coin": "assets/dock/coin.svg",
+      "dock-dice": "assets/dock/dice.svg",
+      "dock-crate": "assets/dock/crate.svg",
+      "dock-next": "assets/dock/next.svg",
       "board_1": "assets/board_1.webp",
       "board_10": "assets/board_10.webp",
       "board_11": "assets/board_11.webp",

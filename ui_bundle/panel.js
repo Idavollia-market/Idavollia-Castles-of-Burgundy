@@ -61,7 +61,7 @@ function submit(order) {
 }
 function renderHeader() {
   const phase = view.phase, active = state.seats?.[state.active]
-  $('mode').textContent = phase === 'mode' ? '特别版' : state.mode
+  $('mode').textContent = state.mode
   const clock = $('clock')
   clock.replaceChildren()
   if (state.round) clock.append(el('strong','', '阶段 ' + state.season + '　·　第 ' + state.round + ' / 25 轮'),el('small','',state.solo ? '目标 ' + state.target + ' 分' : '本阶段余 ' + (state.goods_queue?.length ?? 0) + ' 件待发货物'))
@@ -101,16 +101,9 @@ function renderTabs() {
 }
 function renderSetup(root) {
   const hero = el('div','hero')
-  const title = view.phase === 'mode' ? '选择玩法' : view.phase === 'map' ? '选择公国版图' : state.mode
-  hero.append(el('div','hero-title',title))
-  const text = view.phase === 'options' ? ((state.flags ?? []).join('、') || '基础组件') : (view.phase === 'map' ? '点击版图查看，再确认使用。' : '用两颗骰子建设公国，沿河道与商路扩展领地。')
-  hero.append(el('p','',text))
-  if (view.phase === 'options' && state.solo) hero.append(el('p','','起始目标　' + state.target + ' 分'))
-  if (view.phase === 'options' && state.mode === '自动机对局') {
-    hero.append(el('p','','郡县计分　' + ['入门','普通','困难'][state.tier] + '　修正　' + (['A','B','C','D'].filter((_,i) => state.modifiers & (1 << i)).join('、') || '无')))
-  }
+  hero.append(el('div','hero-title','选择公国版图'))
+  hero.append(el('p','','点击版图查看，再确认使用。'))
   root.append(hero)
-  if (view.phase !== 'mode' && view.phase !== 'map') return
   const gallery = el('div','gallery')
   for (const o of orders) {
     const node = button('',undefined,() => pick(o.label,o.label,'',o))

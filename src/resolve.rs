@@ -179,16 +179,6 @@ impl Game {
                     payload: json!({"page":self.action_page+1}),
                 }];
             }
-            Op::Mode(m) => {
-                self.mode = m;
-                self.stage = Stage::Options;
-            }
-            Op::Preset(f) => self.flags = f,
-            Op::Toggle(f) => self.flags ^= f,
-            Op::Tier(t) => self.tier = t,
-            Op::Modifier(b) => self.modifiers ^= b,
-            Op::Target(t) => self.target = t,
-            Op::Begin => self.deal(rng),
             Op::Map(n) => {
                 let n = if n == 0 {
                     rng.gen_range_usize(1..31) as u8
@@ -196,18 +186,9 @@ impl Game {
                     n
                 };
                 self.estate_mut().set_map(n);
-                self.stage = Stage::Castle;
+                self.prepare_castle(rng);
             }
-            Op::Start(i) => {
-                self.estate_mut().cells[i] = CASTLE;
-                self.estate_mut().last_placed = Some(i);
-                self.setup_estate += 1;
-                if self.setup_estate == self.estates.len() {
-                    self.start_round(rng);
-                } else {
-                    self.select_estate();
-                }
-            }
+            Op::Start(i) => self.place_start(i, rng),
             Op::Take(stock, p) => {
                 self.pay(p);
                 let t = self.take(stock);

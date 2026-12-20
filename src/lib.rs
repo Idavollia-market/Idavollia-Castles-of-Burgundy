@@ -4,6 +4,7 @@ mod automa;
 mod layouts;
 mod map;
 mod resolve;
+mod room;
 mod score;
 mod state;
 #[cfg(test)]
@@ -46,7 +47,7 @@ impl AtpPlugin for Burgundy {
     fn init_game(
         &self,
         mut input: InitGameInput,
-        _: &mut impl PluginRng,
+        rng: &mut impl PluginRng,
     ) -> Result<InitGameOutput, AbiError> {
         input.players.retain(|p| p.player_type != PlayerType::Gm);
         input.players.sort_unstable_by_key(|p| p.seat_no);
@@ -69,7 +70,7 @@ impl AtpPlugin for Burgundy {
                 "需要 1 至 4 个有效玩家席位，座号及标识必须唯一",
             ));
         }
-        let g = Game::lobby(
+        let mut g = Game::lobby(
             input.room_id,
             input
                 .players
@@ -81,6 +82,7 @@ impl AtpPlugin for Burgundy {
                 })
                 .collect(),
         );
+        g.open(input.config, rng)?;
         Ok(InitGameOutput {
             state: PluginState {
                 phase: g.phase(),

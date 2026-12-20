@@ -41,16 +41,13 @@ fn play(g: &mut Game, rng: &mut TestRng, test: impl Fn(Op) -> bool) -> Vec<NewEv
 }
 fn setup(n: usize, mode: Mode, expanded: bool, rng: &mut TestRng) -> Game {
     let mut g = lobby(n);
-    play(&mut g, rng, |op| op == Op::Mode(mode));
-    if expanded {
-        play(&mut g, rng, |op| matches!(op,Op::Preset(f) if f!=0));
-        if mode == Mode::Automa {
-            for b in [1, 2, 4, 8] {
-                play(&mut g, rng, |op| op == Op::Modifier(b));
-            }
-        }
-    }
-    play(&mut g, rng, |op| op == Op::Begin);
+    let key = match mode {
+        Mode::Individual => "individual", Mode::Automa => "automa",
+        Mode::SoloBasic => "solo33", Mode::SoloAdvanced => "solo34",
+        Mode::TeamBasic => "team31", Mode::TeamAdvanced => "team32",
+    };
+    g.open(json!({"mode":key,"components":if expanded {"all"} else {"base"},
+        "prefill":expanded,"three_tiles":expanded,"bot_first":expanded,"extra_action":expanded}),rng).unwrap();
     while g.stage != Stage::Play {
         if g.stage == Stage::Map {
             let n = if expanded { 23 } else { 1 };
@@ -150,15 +147,13 @@ fn identities_and_modes_follow_participating_seats() {
     .unwrap();
     let g = decode(&game.state.data).unwrap();
     assert_eq!(g.seats[0].actor_id, "乙");
-    assert_eq!(g.choices().len(), 2);
+    assert_eq!(g.stage, Stage::Map);
     assert!(init(vec![first.clone(), first]).is_err());
     assert!(init(vec![seat("零", 0, PlayerType::LocalHuman)]).is_err());
     for n in 1..=4 {
-        let g = lobby(n);
-        let modes: Vec<_> = g.choices().into_iter().map(|o| o.op).collect();
-        assert_eq!(modes.contains(&Op::Mode(Mode::TeamBasic)), n == 4);
-        assert_eq!(modes.contains(&Op::Mode(Mode::SoloBasic)), n == 1);
-        assert_eq!(modes.contains(&Op::Mode(Mode::Automa)), n < 4);
+        for (mode, valid) in [("team31", n == 4), ("solo33", n == 1), ("automa", n < 4)] {
+            assert_eq!(lobby(n).open(json!({"mode":mode}), &mut TestRng(5)).is_ok(), valid);
+        }
     }
 }
 #[test]
@@ -640,10 +635,10 @@ fn solo_challenges_can_be_won_through_offered_actions() {
     for (mode, seed) in [(Mode::SoloBasic, 1), (Mode::SoloAdvanced, 2)] {
         let mut rng = TestRng(seed);
         let mut g = lobby(1);
-        play(&mut g, &mut rng, |op| op == Op::Mode(mode));
-        play(&mut g, &mut rng, |op| op == Op::Target(5));
-        play(&mut g, &mut rng, |op| op == Op::Begin);
-        play(&mut g, &mut rng, |op| matches!(op, Op::Start(_)));
+        g.open(json!({"mode": if mode == Mode::SoloBasic {"solo33"} else {"solo34"}, "target":5}), &mut rng).unwrap();
+        if g.stage == Stage::Castle {
+            play(&mut g, &mut rng, |op| matches!(op, Op::Start(_)));
+        }
         for _ in 0..500 {
             if g.stage == Stage::Over {
                 break;
@@ -689,4 +684,27 @@ fn panel_centers_match_every_printed_site() {
         let expected = Map(n).sites().iter().map(|s| [s.x, s.y]).collect::<Vec<_>>();
         assert_eq!(centers[&n.max(30)], expected, "版图 {n}");
     }
+}
+
+#[test]
+fn room_options_skip_fixed_castles_and_restrict_expansions() {
+    let mut rng = TestRng(6);
+    let mut team = lobby(4);
+    team.open(json!({"mode":"team31"}), &mut rng).unwrap();
+    assert_eq!(team.stage, Stage::Play);
+    assert!(team.estates.iter().all(|e| e.cells[36] == CASTLE));
+    for config in [
+        json!({"mode":"solo33", "target": 52}),
+        json!({"mode":"automa", "tier": 3}),
+        json!({"mode":"automa", "components":"custom", "inns":true}),
+        json!({"mode":"solo34", "reduced_vines":true}),
+    ] {
+        assert!(lobby(1).open(config, &mut rng).is_err());
+    }
+    let mut g = lobby(2);
+    g.open(json!({"mode":"automa","components":"all","random_map":true,
+        "reduced_vines":true,"tier":2,"bot_first":true}), &mut rng).unwrap();
+    assert!(g.flag(VINES) && g.flag(REDUCED_VINES) && !g.flag(INNS));
+    assert_eq!((g.tier,g.modifiers),(2,4));
+    assert_ne!(g.stage, Stage::Map);
 }

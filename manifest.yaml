@@ -1,7 +1,7 @@
 schema_version: "1.2"
 plugin_id: castles_of_burgundy
 name: 勃艮第城堡
-version: "0.3.4"
+version: "0.3.5"
 engine_api_version: "^2.0"
 author: AI Tabletop Engine contributors
 license: "插件代码 MIT；原作、插画及版图版权归各权利人"

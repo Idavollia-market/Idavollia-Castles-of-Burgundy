@@ -69,6 +69,6 @@ function connectPanel(panelId, onView, onStatus) {
   new ResizeObserver(() => {
     parent.postMessage({type:'resize', height:Math.ceil(root.getBoundingClientRect().height)}, '*')
   }).observe(root)
-  parent.postMessage({type:'ready'}, '*')
+  parent.postMessage({ type: 'ready', replaces_table: true }, '*')
   return {submit, get busy() { return draft.busy }, get choice() { return draft.state.payload?.choice }}
 }

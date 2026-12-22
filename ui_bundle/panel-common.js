@@ -20,14 +20,10 @@ function counts(values) {
   return values.flatMap((v,i) => v ? [(i+1) + '点×' + v] : []).join('、') || '无'
 }
 function panelOrders(view) {
-  const leaves = view.ui_directives.flatMap(d => d.component === 'row' ? d.children : [d])
-  const scene = leaves.find(d => d.component === 'table_scene')
-  const cards = scene?.zones.find(z => z.id === 'choices')?.cards || []
-  const art = new Map(cards.map(c => [c.alt, c.asset_id]))
   return view.allowed_actions.flatMap(action => {
     const field = action.payload_schema.properties.choice
     return field.enum.map((label,i) => ({
-      type:action.action_type, category:action.label, label, art:art.get(label),
+      type:action.action_type, category:action.label, label, art:field['x-art']?.[i],
       target:field['x-board-targets']?.[i], origin:field['x-board-sources']?.[i],
       pageTargets:field['x-page-targets']?.[i],
     }))
@@ -69,6 +65,6 @@ function connectPanel(panelId, onView, onStatus) {
   new ResizeObserver(() => {
     parent.postMessage({type:'resize', height:Math.ceil(root.getBoundingClientRect().height)}, '*')
   }).observe(root)
-  parent.postMessage({ type: 'ready', replaces_table: true }, '*')
+  parent.postMessage({ type: 'ready' }, '*')
   return {submit, get busy() { return draft.busy }, get choice() { return draft.state.payload?.choice }}
 }

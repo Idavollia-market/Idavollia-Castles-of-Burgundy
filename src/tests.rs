@@ -483,27 +483,22 @@ fn named_panels_follow_the_phase_and_preserve_standard_actions() {
             ("全局", ViewerAccess::AuthorizedReplay),
         ] {
             let v = game.view(viewer(id, access));
-            let [
-                UiDirective::NamedSandboxPanel { panel_id },
-                UiDirective::Row { children },
-                rest @ ..,
-            ] = v.ui_directives.as_slice()
-            else {
-                panic!("地图须在第一行独占舞台")
-            };
-            assert_eq!(panel_id, "map");
+            let mut ui = v.ui_directives.iter();
             assert!(
-                rest.iter()
-                    .all(|d| matches!(d, UiDirective::SecretDrawer { .. }))
+                matches!(ui.next(), Some(UiDirective::NamedSandboxPanel { panel_id }) if panel_id == "map"),
+                "地图须在第一行独占舞台"
             );
-            let mut row = children.iter();
             if game.round > 0 {
                 assert!(
-                    matches!(row.next(), Some(UiDirective::NamedSandboxPanel { panel_id }) if panel_id == "ledger")
+                    matches!(ui.next(), Some(UiDirective::NamedSandboxPanel { panel_id }) if panel_id == "ledger")
                 );
             }
-            assert!(matches!(row.next(), Some(UiDirective::TableScene { .. })));
-            assert!(row.next().is_none());
+            assert!(ui.all(|d| matches!(d, UiDirective::SecretDrawer { .. })));
+            assert!(
+                !v.ui_directives
+                    .iter()
+                    .any(|d| matches!(d, UiDirective::TableScene { .. }))
+            );
             let wire = serde_json::to_value(&v.ui_directives).unwrap();
             assert_eq!(
                 wire[0],
@@ -511,7 +506,7 @@ fn named_panels_follow_the_phase_and_preserve_standard_actions() {
             );
             if game.round > 0 {
                 assert_eq!(
-                    wire[1]["children"][0],
+                    wire[1],
                     json!({"component":"sandbox_panel","panel_id":"ledger"})
                 );
             }
@@ -520,36 +515,24 @@ fn named_panels_follow_the_phase_and_preserve_standard_actions() {
 }
 
 #[test]
-fn fallback_table_and_sandbox_offer_exactly_the_same_choices() {
+fn sandbox_schema_offers_exactly_the_same_choices() {
     let mut rng = TestRng(21);
     let mut g = setup(4, Mode::TeamBasic, true, &mut rng);
     let v = g.view(viewer(&g.seats[g.active].actor_id, ViewerAccess::Player));
-    let picks = leaves(&v)
-        .find_map(|u| {
-            if let UiDirective::TableScene { zones, .. } = u {
-                zones.iter().find(|z| z.id == "choices")
-            } else {
-                None
-            }
-        })
-        .unwrap();
+    assert!(
+        !leaves(&v).any(|u| matches!(u, UiDirective::TableScene { .. })),
+        "不再下发重复的 TableScene"
+    );
     let expected: BTreeSet<_> = g
         .choices()
         .into_iter()
         .map(|o| (o.group.to_owned(), o.label))
         .collect();
-    let from_scene: BTreeSet<_> = picks
-        .cards
-        .iter()
-        .map(|c| {
-            let p = c.pick.as_ref().unwrap();
-            (p.action_type.clone(), p.value.as_str().unwrap().to_owned())
-        })
-        .collect();
     let mut from_schema = BTreeSet::new();
     for a in &v.allowed_actions {
         let f = &a.payload_schema["properties"]["choice"];
         let labels = f["enum"].as_array().unwrap();
+        assert_eq!(labels.len(), f["x-art"].as_array().unwrap().len());
         assert_eq!(labels.len(), f["x-board-targets"].as_array().unwrap().len());
         assert_eq!(labels.len(), f["x-board-sources"].as_array().unwrap().len());
         for name in labels {
@@ -557,7 +540,6 @@ fn fallback_table_and_sandbox_offer_exactly_the_same_choices() {
         }
     }
     assert_eq!(from_schema, expected);
-    assert_eq!(from_scene, expected);
     let legal = g.choices().remove(0).action();
     let actor = g.seats[g.active].actor_id.clone();
     let mut spoof = legal.clone();

@@ -149,6 +149,7 @@ pub(super) const TILE_TEXT: [(&str, &str); 70] = [
     ("修道院#28", "可以支付 1 枚银币换取 2 名工人，可多次使用。"),
     ("修道院#29", "终局领地内每座白城堡获得 4 分。"),
 ];
+#[allow(dead_code)]
 pub(super) const SHIELD_TEXT: [&str; 19] = [
     "",
     "领地内的所有牧场视作同一片牧场。终局 12 分。",

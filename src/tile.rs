@@ -61,6 +61,7 @@ impl Tile {
             .map_or("空格", |t| t.0)
             .to_owned()
     }
+    #[allow(dead_code)]
     pub fn detail(self) -> &'static str {
         if self.grapes().is_some() {
             return "占两格仓位。放入葡萄园后，依次结算覆盖的两项奖励。";

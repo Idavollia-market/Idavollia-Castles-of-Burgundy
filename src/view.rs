@@ -209,7 +209,7 @@ impl Game {
                     panel_id: "map".into(),
                 })
                 .width(fr(3))
-                .height(fill())
+                .height(auto())
                 .min_width(520),
                 item(StageComponent::NamedSandboxPanel {
                     panel_id: "ledger".into(),
@@ -220,9 +220,12 @@ impl Game {
                 .max_width(360),
             ]))
         } else {
-            layout(item(StageComponent::NamedSandboxPanel {
-                panel_id: "map".into(),
-            }))
+            layout(
+                item(StageComponent::NamedSandboxPanel {
+                    panel_id: "map".into(),
+                })
+                .height(auto()),
+            )
         };
         let mut ui = vec![stage];
         let private = self.private(&viewer);

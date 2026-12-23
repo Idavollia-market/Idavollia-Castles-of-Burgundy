@@ -532,7 +532,7 @@ fn named_panels_follow_the_phase_and_preserve_standard_actions() {
                     json!({"component":"sandbox_panel","panel_id":"map"})
                 );
                 assert_eq!(wire[0]["root"]["children"][0]["width"], json!({"fr": 3}));
-                assert_eq!(wire[0]["root"]["children"][0]["height"], "fill");
+                assert_eq!(wire[0]["root"]["children"][0]["height"], "auto");
                 assert_eq!(wire[0]["root"]["children"][0]["min_width"], 520);
                 assert_eq!(
                     wire[0]["root"]["children"][1]["content"],
@@ -547,6 +547,7 @@ fn named_panels_follow_the_phase_and_preserve_standard_actions() {
                     wire[0]["root"],
                     json!({
                         "kind": "item",
+                        "height": "auto",
                         "content": {"component":"sandbox_panel","panel_id":"map"}
                     })
                 );

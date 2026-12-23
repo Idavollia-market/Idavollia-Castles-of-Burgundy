@@ -202,15 +202,29 @@ impl Game {
             }
             action
         }).collect();
-        let mut ui = vec![UiDirective::NamedSandboxPanel {
-            panel_id: "map".into(),
-        }];
-        // 第一批货物发出后开放账册；地图在开局、经营和终局之间沿用同一挂载。
-        if self.round > 0 {
-            ui.push(UiDirective::NamedSandboxPanel {
-                panel_id: "ledger".into(),
-            });
-        }
+        // 第一批货物发出后并排挂载贸易账册；窄屏自动纵排，地图在开局、经营和终局之间沿用同一挂载。
+        let stage = if self.round > 0 {
+            layout(row([
+                item(StageComponent::NamedSandboxPanel {
+                    panel_id: "map".into(),
+                })
+                .width(fr(3))
+                .height(fill())
+                .min_width(520),
+                item(StageComponent::NamedSandboxPanel {
+                    panel_id: "ledger".into(),
+                })
+                .width(fr(1))
+                .height(auto())
+                .min_width(260)
+                .max_width(360),
+            ]))
+        } else {
+            layout(item(StageComponent::NamedSandboxPanel {
+                panel_id: "map".into(),
+            }))
+        };
+        let mut ui = vec![stage];
         let private = self.private(&viewer);
         if let Some(sold) = private.get("sold") {
             ui.push(UiDirective::SecretDrawer {

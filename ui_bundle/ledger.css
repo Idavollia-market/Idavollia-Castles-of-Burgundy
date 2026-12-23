@@ -14,3 +14,5 @@
 #route small {display:block}
 #sales {margin-top:12px;border-top:1px solid var(--line);padding-top:7px}
 #sales summary {cursor:pointer}
+html[data-layout-height="allocated"],html[data-layout-height="allocated"] body {height:100%;overflow:hidden}
+html[data-layout-height="allocated"] #stage.ledger {height:100%;overflow:auto}

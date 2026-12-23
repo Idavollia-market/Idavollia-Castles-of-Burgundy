@@ -70,7 +70,7 @@ small {font-size:12px;color:var(--dim)}
 #detail strong {color:var(--gold)}
 #detail button {float:right;background:transparent;border:0;color:var(--dim)}
 #filters {display:flex;gap:4px;flex-wrap:wrap;padding:6px 0}
-#choices {display:grid;gap:5px;max-height:clamp(160px,45vh,394px);overflow:auto;scrollbar-color:#79684b transparent}
+#choices {display:grid;gap:5px;max-height:394px;overflow:auto;scrollbar-color:#79684b transparent}
 .order {text-align:left;display:flex;align-items:center;gap:8px;width:100%;padding:5px 7px;line-height:1.4;font-size:13px;background:#312f28}
 .order img {width:29px;height:31px;object-fit:contain;flex:none}
 .order.primary {background:#652c3d;border-color:#a97669}
@@ -94,4 +94,12 @@ small {font-size:12px;color:var(--dim)}
 #motion {position:sticky;bottom:4px;margin:-34px auto 0;width:max-content;max-width:100%;background:#3b2830ed;z-index:4;border:1px solid var(--line);padding:4px 8px;border-radius:4px;font-size:12px}
 #motion button {margin-left:7px;font-size:11px}
 @media(max-width:680px){.layout{grid-template-columns:1fr}.orders{position:static;border-left:0;border-top:1px solid var(--line)}#surface{max-height:360px}.tabletop{min-height:0}#choices{max-height:230px}.mast{padding:10px 12px}.field{max-width:400px}}
+html[data-layout-height="allocated"],html[data-layout-height="allocated"] body {height:100%;overflow:hidden}
+html[data-layout-height="allocated"] #stage {height:100%;min-height:0;display:flex;flex-direction:column;overflow:hidden}
+html[data-layout-height="allocated"] #stage > .layout {flex:1 1 auto;min-height:0;overflow:hidden;align-items:stretch}
+html[data-layout-height="allocated"] .tabletop {display:flex;flex-direction:column;min-height:0;height:100%}
+html[data-layout-height="allocated"] #surface {flex:1 1 auto;min-height:0;max-height:none;overflow:auto}
+html[data-layout-height="allocated"] .orders {position:static;align-self:stretch;height:100%;min-height:0;display:flex;flex-direction:column;overflow:hidden}
+html[data-layout-height="allocated"] #choices {flex:1 1 auto;min-height:0;max-height:none;overflow:auto}
+@media(max-width:680px){html[data-layout-height="allocated"] #stage{overflow:auto}html[data-layout-height="allocated"] #stage > .layout{overflow:visible;flex:none}html[data-layout-height="allocated"] .tabletop,html[data-layout-height="allocated"] .orders{height:auto}html[data-layout-height="allocated"] #surface{max-height:360px}html[data-layout-height="allocated"] #choices{max-height:230px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}

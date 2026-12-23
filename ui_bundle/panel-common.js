@@ -33,13 +33,29 @@ function matches(order, key) {
   return !!key && (order.target === key || order.origin === key || order.pageTargets?.includes(key))
 }
 
-// 同一面板可以反复改选。仅在宿主切换阶段时更新版图与账册。
+// 同一面板可以反复改选。仅在宿主切换阶段时更新版图与账册，并按 layout_mode 切换高度上报。
 function connectPanel(panelId, onView, onStatus) {
   let current, readOnly = true
   let selectedType
+  let heightMode = 'auto'
+  let lastHeight = 0
+  const root = $('stage')
+  document.documentElement.dataset.layoutHeight = heightMode
+
+  function reportResize(force = false) {
+    if (!root || heightMode !== 'auto') return
+    const height = Math.ceil(root.getBoundingClientRect().height)
+    if (!Number.isFinite(height) || height <= 0) return
+    if (force || lastHeight === 0 || Math.abs(height - lastHeight) >= 2) {
+      lastHeight = height
+      parent.postMessage({type:'resize', height}, '*')
+    }
+  }
+
   const draft = window.connectDraft((state, message) => {
     selectedType = state.action_type
     onStatus(message)
+    reportResize()
   })
   function submit(order) {
     const action = current?.allowed_actions.find(a => a.action_type === order.type)
@@ -48,6 +64,16 @@ function connectPanel(panelId, onView, onStatus) {
   }
   window.addEventListener('message', ({source, data}) => {
     if (source !== parent || !data) return
+    if (data.type === 'layout_mode' && (data.height === 'auto' || data.height === 'allocated')) {
+      heightMode = data.height
+      document.documentElement.dataset.layoutHeight = heightMode
+      if (heightMode === 'auto') {
+        lastHeight = 0
+        reportResize(true)
+        requestAnimationFrame(() => reportResize(true))
+      }
+      return
+    }
     if (data.type === 'view_sync' && data.view) {
       const previous = current
       const nextReadOnly = data.read_only !== false
@@ -59,12 +85,14 @@ function connectPanel(panelId, onView, onStatus) {
       current = data.view
       readOnly = nextReadOnly
       onView(data, {previous, scopeChanged, changed, submitted, readOnly})
+      reportResize()
     }
   })
-  const root = $('stage')
-  new ResizeObserver(() => {
-    parent.postMessage({type:'resize', height:Math.ceil(root.getBoundingClientRect().height)}, '*')
-  }).observe(root)
+  if (typeof ResizeObserver === 'function') {
+    new ResizeObserver(() => reportResize()).observe(root)
+  }
+  window.addEventListener('resize', () => reportResize())
   parent.postMessage({ type: 'ready' }, '*')
+  requestAnimationFrame(() => reportResize())
   return {submit, get busy() { return draft.busy }, get choice() { return draft.state.payload?.choice }}
 }

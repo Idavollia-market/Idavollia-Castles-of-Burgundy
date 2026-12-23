@@ -66,11 +66,25 @@ fn viewer(id: &str, access: ViewerAccess) -> ViewerContext {
         team_id: None,
     }
 }
-fn leaves(view: &ProjectedView) -> impl Iterator<Item = &UiDirective> {
-    view.ui_directives.iter().flat_map(|d| match d {
-        UiDirective::Row { children } => children.as_slice(),
-        other => std::slice::from_ref(other),
-    })
+fn collect_stage_components<'a>(node: &'a LayoutNode, out: &mut Vec<&'a StageComponent>) {
+    match node {
+        LayoutNode::Row { children, .. } | LayoutNode::Column { children, .. } => {
+            assert!(!children.is_empty(), "布局容器不得为空");
+            for child in children {
+                collect_stage_components(child, out);
+            }
+        }
+        LayoutNode::Item { content, .. } => out.push(content),
+    }
+}
+fn stage_components(view: &ProjectedView) -> Vec<&StageComponent> {
+    let mut out = Vec::new();
+    for d in &view.ui_directives {
+        if let UiDirective::Layout { root } = d {
+            collect_stage_components(root, &mut out);
+        }
+    }
+    out
 }
 fn complete(n: usize, mode: Mode, expanded: bool, seed: u64) -> Game {
     let mut rng = TestRng(seed);
@@ -451,7 +465,8 @@ fn permissions_hide_future_sources_and_other_teams_sales() {
     assert_eq!(sp.private_state, json!({}));
     assert!(sp.allowed_actions.is_empty());
     assert!(
-        !leaves(&sp)
+        !sp.ui_directives
+            .iter()
             .any(|u| matches!(u, UiDirective::SecretDrawer { .. }))
     );
     let gm = g.view(viewer("主持", ViewerAccess::GameMaster));
@@ -484,30 +499,56 @@ fn named_panels_follow_the_phase_and_preserve_standard_actions() {
         ] {
             let v = game.view(viewer(id, access));
             let mut ui = v.ui_directives.iter();
+            let Some(UiDirective::Layout { root }) = ui.next() else {
+                panic!("顶层舞台指令应为 layout");
+            };
+            let components = stage_components(&v);
             assert!(
-                matches!(ui.next(), Some(UiDirective::NamedSandboxPanel { panel_id }) if panel_id == "map"),
-                "地图须在第一行独占舞台"
+                matches!(components.first(), Some(StageComponent::NamedSandboxPanel { panel_id }) if panel_id == "map"),
+                "地图须在舞台首位挂载"
             );
             if game.round > 0 {
+                assert!(matches!(root, LayoutNode::Row { children, .. } if children.len() == 2));
                 assert!(
-                    matches!(ui.next(), Some(UiDirective::NamedSandboxPanel { panel_id }) if panel_id == "ledger")
+                    matches!(components.get(1), Some(StageComponent::NamedSandboxPanel { panel_id }) if panel_id == "ledger")
                 );
+                assert_eq!(components.len(), 2);
+            } else {
+                assert!(matches!(root, LayoutNode::Item { .. }));
+                assert_eq!(components.len(), 1);
             }
             assert!(ui.all(|d| matches!(d, UiDirective::SecretDrawer { .. })));
             assert!(
-                !v.ui_directives
+                !components
                     .iter()
-                    .any(|d| matches!(d, UiDirective::TableScene { .. }))
+                    .any(|c| matches!(c, StageComponent::TableScene { .. }))
             );
             let wire = serde_json::to_value(&v.ui_directives).unwrap();
-            assert_eq!(
-                wire[0],
-                json!({"component":"sandbox_panel","panel_id":"map"})
-            );
+            assert_eq!(wire[0]["component"], "layout");
             if game.round > 0 {
+                assert_eq!(wire[0]["root"]["kind"], "row");
                 assert_eq!(
-                    wire[1],
+                    wire[0]["root"]["children"][0]["content"],
+                    json!({"component":"sandbox_panel","panel_id":"map"})
+                );
+                assert_eq!(wire[0]["root"]["children"][0]["width"], json!({"fr": 3}));
+                assert_eq!(wire[0]["root"]["children"][0]["height"], "fill");
+                assert_eq!(wire[0]["root"]["children"][0]["min_width"], 520);
+                assert_eq!(
+                    wire[0]["root"]["children"][1]["content"],
                     json!({"component":"sandbox_panel","panel_id":"ledger"})
+                );
+                assert_eq!(wire[0]["root"]["children"][1]["width"], json!({"fr": 1}));
+                assert_eq!(wire[0]["root"]["children"][1]["height"], "auto");
+                assert_eq!(wire[0]["root"]["children"][1]["min_width"], 260);
+                assert_eq!(wire[0]["root"]["children"][1]["max_width"], 360);
+            } else {
+                assert_eq!(
+                    wire[0]["root"],
+                    json!({
+                        "kind": "item",
+                        "content": {"component":"sandbox_panel","panel_id":"map"}
+                    })
                 );
             }
         }
@@ -520,7 +561,9 @@ fn sandbox_schema_offers_exactly_the_same_choices() {
     let mut g = setup(4, Mode::TeamBasic, true, &mut rng);
     let v = g.view(viewer(&g.seats[g.active].actor_id, ViewerAccess::Player));
     assert!(
-        !leaves(&v).any(|u| matches!(u, UiDirective::TableScene { .. })),
+        !stage_components(&v)
+            .iter()
+            .any(|u| matches!(u, StageComponent::TableScene { .. })),
         "不再下发重复的 TableScene"
     );
     let expected: BTreeSet<_> = g
@@ -658,7 +701,7 @@ fn solo_can_resolve_sale_points_before_a_trade_route_reward() {
 
 #[test]
 fn panel_centers_match_every_printed_site() {
-    let panel = include_str!("../ui_bundle/panel.js");
+    let panel = include_str!("../ui_bundle/panel.js").replace("\r\n", "\n");
     let raw = panel.split_once("const boardCenters = ").unwrap().1.split_once("\n}\n").unwrap().0;
     let centers: std::collections::BTreeMap<u8, Vec<[u16; 2]>> =
         serde_json::from_str(&format!("{raw}}}")).unwrap();

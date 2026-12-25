@@ -103,3 +103,6 @@ html[data-layout-height="allocated"] .orders {position:static;align-self:stretch
 html[data-layout-height="allocated"] #choices {flex:1 1 auto;min-height:0;max-height:none;overflow:auto}
 @media(max-width:680px){html[data-layout-height="allocated"] #stage{overflow:auto}html[data-layout-height="allocated"] #stage > .layout{overflow:visible;flex:none}html[data-layout-height="allocated"] .tabletop,html[data-layout-height="allocated"] .orders{height:auto}html[data-layout-height="allocated"] #surface{max-height:360px}html[data-layout-height="allocated"] #choices{max-height:230px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
+
+.die-filter {padding:3px;background:transparent;border:1px solid var(--line);border-radius:8px}
+.die-filter[aria-pressed=true] {outline:2px solid var(--gold);background:#673144}

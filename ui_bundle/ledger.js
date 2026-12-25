@@ -21,6 +21,11 @@ function renderLedger() {
   route.replaceChildren()
   $('status').textContent = panel.busy ? '行动处理中…' : ''
   $('account').textContent = estate.name + ' · 累计售出 ' + estate.sold_count + ' 件'
+  if (state.solo) {
+    const empty = estate.cells.filter(n=>!n).length
+    const gap = Math.max(0,state.target-state.seats[0].score)
+    $('account').textContent += ' · 待建 '+empty+' 格 · 距积分奖励 '+gap+' 分 · 本轮后余 '+Math.max(0,25-state.round)+' 轮'
+  }
   estate.goods.forEach((quantity, i) => {
     const options = permitted.filter(o => matches(o, 'goods-' + i))
     const label = (i + 1) + ' 点 ×' + quantity

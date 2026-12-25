@@ -24,6 +24,7 @@ function panelOrders(view) {
     const field = action.payload_schema.properties.choice
     return field.enum.map((label,i) => ({
       type:action.action_type, category:action.label, label, art:field['x-art']?.[i],
+      die:field['x-dice']?.[i], reward:field['x-region-award']?.[i],
       target:field['x-board-targets']?.[i], origin:field['x-board-sources']?.[i],
       pageTargets:field['x-page-targets']?.[i],
     }))

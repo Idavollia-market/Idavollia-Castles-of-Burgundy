@@ -734,3 +734,51 @@ fn room_options_skip_fixed_castles_and_restrict_expansions() {
     assert_eq!((g.tier,g.modifiers),(2,4));
     assert_ne!(g.stage, Stage::Map);
 }
+
+#[test]
+fn region_preview_counts_only_the_completed_area() {
+    let mut g=setup(2,Mode::Individual,false,&mut TestRng(7));
+    let estate=g.estate_mut();
+    let area=estate.areas[0];
+    for i in 0..estate.cells.len() {
+        if estate.areas[i]==area {estate.cells[i]=CASTLE;}
+    }
+    estate.cells[0]=Tile(0);
+    let points=g.region_award(CASTLE,0);
+    assert!(points>g.season_points());
+    g.place(CASTLE,0);
+    assert!(g.tasks.iter().any(|t|matches!(t,Task::Score(n) if *n==points)));
+}
+
+#[test]
+fn duchy_report_is_seat_bound() {
+    let g = setup(2, Mode::Individual, false, &mut TestRng(7));
+    let who = viewer(&g.seats[0].actor_id, ViewerAccess::Player);
+    let fetch = |id: &str| g.report(&who, AgentQuery::Get {
+        resource: "duchy".into(), id: id.into(), cursor: None, limit: 1,
+    });
+    assert!(matches!(fetch("duchy-0"), Some(AgentQueryResult::Detail { items, .. }) if items.len() == 1));
+    assert!(matches!(fetch("duchy-1"), Some(AgentQueryResult::Detail { items, .. }) if items.is_empty()));
+    let guest = viewer(&who.viewer_id, ViewerAccess::Spectator);
+    assert_eq!(g.report(&guest, AgentQuery::Describe), None);
+}
+
+#[test]
+fn region_preview_includes_inn_shield_and_phase_once() {
+    let mut g = setup(2, Mode::Individual, false, &mut TestRng(7));
+    let e = g.estate_mut();
+    e.shields.push((0, 17));
+    let area = e.areas[0];
+    let mut size = 0;
+    for (i, cell) in e.cells.iter_mut().enumerate() {
+        if e.areas[i] == area {
+            *cell = CASTLE;
+            size += 1;
+        }
+    }
+    e.cells[0] = Tile(0);
+    for round in [1, 6, 21] {
+        g.round = round;
+        assert_eq!(g.region_award(INN, 0), triangle((size + 2).min(9)) + g.season_points());
+    }
+}

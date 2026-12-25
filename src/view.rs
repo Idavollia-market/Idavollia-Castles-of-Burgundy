@@ -1,6 +1,6 @@
 //! 从公开桌面和有权查看的售货记录构造投影。供应袋、未翻的货物和郡县牌库不进入模型或面板。
 use super::{
-    actions::{Offer, group_name},
+    actions::{Offer, Op, Source, group_name},
     state::*,
     tile::*,
 };
@@ -197,6 +197,20 @@ impl Game {
                 }}
             })
             };
+            let field = &mut action.payload_schema["properties"]["choice"];
+            let dice:Vec<_> = items.iter().map(|o|match o.op {
+                Op::Take(_,pay)|Op::Build(_,_,_,pay)|Op::Plant(_,_,_,_,pay)|Op::Sale(_,pay)|Op::Work(pay) => match pay.source {Source::Die(i)=>i+1,_=>0},
+                Op::Change(i,_)=>i+1,
+                _=>0
+            }).collect();
+            if dice.iter().any(|i|*i>0){field["x-dice"]=json!(dice);}
+            if k=="build" {
+                field["x-region-award"]=json!(items.iter().map(|o|match o.op {
+                    Op::Build(r,n,i,_) => self.region_award(self.rack(r)[n],i),
+                    Op::Direct(stock,i) => self.region_award(self.stock(stock),i),
+                    _=>0
+                }).collect::<Vec<_>>());
+            }
             if k=="page" {
                 action.payload_schema["properties"]["choice"]["x-page-targets"]=json!(items.iter().map(|o|&o.page_targets).collect::<Vec<_>>());
             }
@@ -253,5 +267,49 @@ impl Game {
             allowed_actions,
             ui_directives: ui,
         }
+    }
+}
+
+impl Game {
+    /// 只提供本席当前报告，跨席标识、旧游标和未知资源一律返回空页。
+    pub(crate) fn report(&self, v: &ViewerContext, query: AgentQuery) -> Option<AgentQueryResult> {
+        if v.access != ViewerAccess::Player {return None;}
+        let p = self.seats.iter().position(|s| s.actor_id==v.viewer_id)?;
+        let key = "duchy";
+        let id = format!("{key}-{p}");
+        let title = "领地建设手册";
+        Some(match query {
+            AgentQuery::Describe => AgentQueryResult::Description { resources: vec![ResourceDescriptor {
+                key:key.into(),label:title.into(),description:"个人与共享仓库板块效果、各区域待建格和当前阶段奖励".into()
+            }] },
+            AgentQuery::List { resource, cursor, limit } => AgentQueryResult::List {
+                items: if resource==key && cursor.is_none() && limit>0 {
+                    vec![ResourceSummary {id,title:title.into(),summary:"个人与共享仓库板块效果、各区域待建格和当前阶段奖励".into()}]
+                } else {vec![]}, next:None
+            },
+            AgentQuery::Get { resource, id: requested, cursor, limit } => AgentQueryResult::Detail {
+                items: if resource==key && requested==id && cursor.is_none() && limit>0 {
+                    let content = self.report_text(p);
+                    vec![ResourceChunk {id,title:title.into(),content}]
+                } else {vec![]}, next:None
+            }
+        })
+    }
+
+    fn report_text(&self, p: usize) -> String {
+        let Some(estate)=self.estates.get(self.players[p].estate) else {return "请先选择起始领地。".into()};
+        let mut notes=vec![format!("本阶段完成区域额外得 {} 分。以下为本席可见仓库。",self.season_points())];
+        for tile in self.players[p].store.iter().chain(&estate.store).filter(|t|t.0!=0) {
+            notes.push(format!("{}：{}",tile.name(),tile.detail()));
+        }
+        let mut areas = BTreeMap::<u8,Vec<String>>::new();
+        let map=estate.layout();
+        for (i,_) in estate.cells.iter().enumerate().filter(|(_,t)| t.0==0) {
+            areas.entry(estate.areas[i]).or_default().push(format!("{}({}点)",i+1,map.sites()[i].die));
+        }
+        for (area, sites) in areas {
+            notes.push(format!("区域{area} 待建格 {}",sites.join("、")));
+        }
+        notes.join("\n")
     }
 }

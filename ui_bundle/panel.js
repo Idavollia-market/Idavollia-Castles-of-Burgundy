@@ -6,6 +6,7 @@ const grapeColors = ['#44364b', '#ad8f24', '#b86527', '#557d43', '#476c89', '#9c
 const terrain = {r:'城堡', e:'矿区', b:'水域', t:'城镇', g:'牧场', y:'修道院'}
 const marketNames = ['一号补给区','二号补给区','三号补给区','四号补给区','五号补给区','六号补给区','黑市','葡萄园补给区','葡萄商店','旅店']
 let view, state, readOnly = true
+let chosenDie = 0
 let orders = [], tab = 'estate', estateIndex = 0, group = '', selection, notice = ''
 function button(cls, label, fn) {
   const item = el('button', cls, label)
@@ -36,7 +37,7 @@ function bindPosition(item, key, title, description = '') {
   item.dataset.instanceId = key
   item.title = title + (description ? ' · ' + description : '')
   item.setAttribute('aria-label', title)
-  if (!readOnly && orders.some(o => matches(o,key))) item.classList.add('legal')
+  if (!readOnly && orders.some(o => (!chosenDie || o.die===chosenDie) && matches(o,key))) item.classList.add('legal')
   if (selection?.key === key) item.classList.add('chosen')
   item.addEventListener('click', () => pick(key,title,description))
 }
@@ -82,7 +83,20 @@ function renderHeader() {
   $('prompt').textContent = state.result ? state.result.summary : state.prompt
   const dice = $('dice')
   dice.replaceChildren()
-  if (active && state.round) dice.append(die(active.dice[0],active.used[0]),die(active.dice[1],active.used[1]),el('small','','白骰'),die(state.white,false,true))
+  if (active && state.round) {
+    for (const index of [1,2]) {
+      const face = die(active.dice[index-1],active.used[index-1])
+      if (readOnly || !orders.some(o=>o.die===index)) { dice.append(face); continue }
+      const filter = button('die-filter','',()=>{
+        chosenDie = chosenDie===index ? 0 : index
+        group='';selection=undefined;render()
+      })
+      filter.setAttribute('aria-label','按第 '+index+' 颗骰子筛选 · '+face.title)
+      filter.setAttribute('aria-pressed', String(chosenDie===index))
+      filter.append(face); dice.append(filter)
+    }
+    dice.append(el('small','','白骰'),die(state.white,false,true))
+  }
 }
 function renderTabs() {
   const tabs = $('tabs')
@@ -282,8 +296,9 @@ function renderOrders() {
     const clear=button('', '清除',()=>{selection=undefined;group='';render()})
     detail.append(clear,el('strong','',selection.name),el('p','',selection.detail))
   }
-  let available=orders
-  if (selection) available=orders.filter(o=>selection.action ? o.type===selection.action.type && o.label===selection.action.label : matches(o,selection.key))
+  // 翻页不消耗骰子，筛选时仍需保留其他行动页的入口。
+  let available=chosenDie ? orders.filter(o=>o.type==='page' || o.die===chosenDie) : orders
+  if (selection) available=available.filter(o=>selection.action ? o.type===selection.action.type && o.label===selection.action.label : matches(o,selection.key))
   const navigation=available.filter(o=>o.type==='page')
   available=available.filter(o=>o.type!=='page')
   const categories=new Map(available.map(o=>[o.type,o.category]))
@@ -306,7 +321,7 @@ function renderOrders() {
     item.disabled=panel.busy
     item.setAttribute('aria-pressed', String(panel.choice === o.label))
     if (o.art) item.append(imageOf(o.art))
-    item.append(el('span','',o.label))
+    item.append(el('span','',o.label+(o.reward ? ' · 完成区域 +'+o.reward+' 分（含阶段奖）' : '')))
     choices.append(item)
   }
   const waiting=state.result ? state.result.summary : readOnly || !orders.length ? '当前视角可查看公开桌面。' : selection && !available.length ? (navigation.length?'选择上方行动页查看此位置的行动。':'此位置当前没有可执行行动。') : ''
@@ -335,6 +350,7 @@ const panel = connectPanel('map', (data, update) => {
   orders = readOnly ? [] : panelOrders(view)
   if (update.changed) {
     if (update.submitted === 'select_tile') tab = orders.some(o => o.type === 'plant') ? 'vine' : 'estate'
+    chosenDie = 0
     if (update.submitted !== 'page') selection = undefined
     group = ''
     notice = ''

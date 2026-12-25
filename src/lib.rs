@@ -150,6 +150,12 @@ impl AtpPlugin for Burgundy {
     fn check_victory(&self, input: CheckVictoryInput) -> Result<Option<VictoryResult>, AbiError> {
         Ok(decode(&input.state)?.result)
     }
+    fn query_agent_context(&self, input: QueryAgentContextInput) -> Result<Option<AgentQueryResult>, AbiError> {
+        if input.viewer.access != ViewerAccess::Player { return Ok(None); }
+        let game = decode(&input.state.data)?;
+        Ok(game.report(&input.viewer, input.query))
+    }
+
     fn project_view(&self, input: ProjectViewInput) -> Result<ProjectedView, AbiError> {
         Ok(decode(&input.state.data)?.view(input.viewer))
     }

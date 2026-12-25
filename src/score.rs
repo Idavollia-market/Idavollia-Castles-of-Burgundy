@@ -55,28 +55,29 @@ impl Game {
                 .enumerate()
                 .any(|(j, &o)| o == t && e.areas[j] == area)
     }
+    /// 仅计入本次封闭区域的确定分数。预览和落子结算使用同一算法。
+    pub(super) fn region_award(&self, t: Tile, i: usize) -> u16 {
+        let estate=self.estate();
+        let mut size=0;
+        let mut inn=false;
+        for (j,cell) in estate.cells.iter().enumerate() {
+            if estate.areas[j]!=estate.areas[i] {continue;}
+            let field=if j==i {t} else {*cell};
+            if field.0==0 {return 0;}
+            size+=1;
+            inn |= field==INN;
+        }
+        triangle((size+u16::from(inn)+u16::from(estate.shield(17))).min(9))+self.season_points()
+    }
+
     pub fn place(&mut self, t: Tile, i: usize) {
         let pending_before = self.tasks.len();
         let e = self.estate_id();
         self.estates[e].cells[i] = t;
         self.estates[e].last_placed = Some(i);
-        let area = self.estates[e].areas[i];
         let land = self.estates[e].layout().lands()[i];
-        let fields: Vec<Tile> = self.estates[e]
-            .cells
-            .iter()
-            .enumerate()
-            .filter(|(k, _)| self.estates[e].areas[*k] == area)
-            .map(|(_, t)| *t)
-            .collect();
-        if fields.iter().all(|t| t.0 != 0) {
-            let size = (fields.len() as u16
-                + u16::from(fields.contains(&INN))
-                + u16::from(self.estates[e].shield(17)))
-            .min(9);
-            let points = triangle(size) + self.season_points();
-            self.tasks.push(Task::Score(points));
-        }
+        let points = self.region_award(t,i);
+        if points>0 {self.tasks.push(Task::Score(points));}
         if self.estates[e]
             .layout()
             .lands()

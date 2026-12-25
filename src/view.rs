@@ -223,13 +223,13 @@ impl Game {
                     panel_id: "map".into(),
                 })
                 .width(fr(3))
-                .height(auto())
+                .height(vh(78))
                 .min_width(520),
                 item(StageComponent::NamedSandboxPanel {
                     panel_id: "ledger".into(),
                 })
                 .width(fr(1))
-                .height(auto())
+                .height(vh(78))
                 .min_width(260)
                 .max_width(360),
             ]))
@@ -238,7 +238,7 @@ impl Game {
                 item(StageComponent::NamedSandboxPanel {
                     panel_id: "map".into(),
                 })
-                .height(auto()),
+                .height(vh(78)),
             )
         };
         let mut ui = vec![stage];

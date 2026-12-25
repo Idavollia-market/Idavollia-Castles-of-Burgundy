@@ -16,3 +16,4 @@
 #sales summary {cursor:pointer}
 html[data-layout-height="allocated"],html[data-layout-height="allocated"] body {height:100%;overflow:hidden}
 html[data-layout-height="allocated"] #stage.ledger {height:100%;overflow:auto}
+html[data-layout-height="allocated"] #stage.ledger {padding-top:48px;scrollbar-width:thin}

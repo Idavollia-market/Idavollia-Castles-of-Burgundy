@@ -106,3 +106,42 @@ html[data-layout-height="allocated"] #choices {flex:1 1 auto;min-height:0;max-he
 
 .die-filter {padding:3px;background:transparent;border:1px solid var(--line);border-radius:8px}
 .die-filter[aria-pressed=true] {outline:2px solid var(--gold);background:#673144}
+/* 地图与行动栏共用宿主分配的高度。低矮窗口也允许滚到最后一个候选。 */
+html[data-layout-height="allocated"] .orders {
+  overflow:auto; scrollbar-width:thin; padding:9px; scroll-padding-block:6px;
+}
+html[data-layout-height="allocated"] .orders > :not(#choices) {flex:none}
+html[data-layout-height="allocated"] #choices:not(:empty) {min-height:104px;scroll-padding:4px}
+html[data-layout-height="allocated"] .layout {grid-template-rows:minmax(0,1fr)}
+html[data-layout-height="allocated"] #seats {flex-wrap:nowrap;overflow:auto;flex-shrink:0;padding:4px 8px}
+html[data-layout-height="allocated"] .seat {flex:none}
+html[data-layout-height="allocated"] #tabs {flex-wrap:nowrap;overflow:auto;flex-shrink:0;padding:5px}
+#tabs > button {white-space:nowrap}
+.order {overflow-wrap:anywhere;min-width:0}
+.order > span {min-width:0}
+@media(min-width:600px) and (max-width:800px) {
+  html[data-layout-height="allocated"] #stage > .layout {
+    grid-template-columns:minmax(0,1fr) 238px;flex:1 1 auto;overflow:hidden
+  }
+  html[data-layout-height="allocated"] #choices {max-height:none}
+  html[data-layout-height="allocated"] #surface {max-height:none}
+  html[data-layout-height="allocated"] .tabletop,html[data-layout-height="allocated"] .orders {height:100%}
+}
+@media(max-height:560px) {
+  .mast {padding:8px 12px;min-height:48px;justify-content:center;text-align:center}
+  .mast h1 {font-size:17px}
+  #mode,#clock small {display:none}
+  #clock {font-size:12px}
+  #prompt {font-size:16px}
+  #filters {flex-wrap:wrap;max-height:68px;overflow:auto;padding:4px 0}
+  #filters button {white-space:nowrap;padding:3px 5px}
+  #detail {max-height:52px}
+  #status {margin-top:3px}
+  #dice {margin:3px 0}
+  .order {padding:4px 6px}
+}
+@media(max-width:599px) {
+  html[data-layout-height="allocated"] #stage > .layout {grid-template-rows:auto auto}
+  html[data-layout-height="allocated"] #surface {max-height:35vh}
+  html[data-layout-height="allocated"] #choices {max-height:none}
+}

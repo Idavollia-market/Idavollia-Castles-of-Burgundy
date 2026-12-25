@@ -532,14 +532,14 @@ fn named_panels_follow_the_phase_and_preserve_standard_actions() {
                     json!({"component":"sandbox_panel","panel_id":"map"})
                 );
                 assert_eq!(wire[0]["root"]["children"][0]["width"], json!({"fr": 3}));
-                assert_eq!(wire[0]["root"]["children"][0]["height"], "auto");
+                assert_eq!(wire[0]["root"]["children"][0]["height"], json!({"vh": 78}));
                 assert_eq!(wire[0]["root"]["children"][0]["min_width"], 520);
                 assert_eq!(
                     wire[0]["root"]["children"][1]["content"],
                     json!({"component":"sandbox_panel","panel_id":"ledger"})
                 );
                 assert_eq!(wire[0]["root"]["children"][1]["width"], json!({"fr": 1}));
-                assert_eq!(wire[0]["root"]["children"][1]["height"], "auto");
+                assert_eq!(wire[0]["root"]["children"][1]["height"], json!({"vh": 78}));
                 assert_eq!(wire[0]["root"]["children"][1]["min_width"], 260);
                 assert_eq!(wire[0]["root"]["children"][1]["max_width"], 360);
             } else {
@@ -547,7 +547,7 @@ fn named_panels_follow_the_phase_and_preserve_standard_actions() {
                     wire[0]["root"],
                     json!({
                         "kind": "item",
-                        "height": "auto",
+                        "height": {"vh": 78},
                         "content": {"component":"sandbox_panel","panel_id":"map"}
                     })
                 );
